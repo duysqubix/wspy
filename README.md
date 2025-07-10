@@ -40,7 +40,7 @@ tokens.update_token("token_1", "your_token_value", "Display Name")
 profile.set_auth_tokens("my_connection", tokens)
 
 # Log results
-RedExit(logger.ExitCode.SUCCESS, "Job completed successfully")
+RedExit(ExitCode.SUCCESS, "Job completed successfully")
 ```
 
 ## Core Components
