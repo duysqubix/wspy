@@ -2,16 +2,25 @@ import os
 from enum import IntEnum
 
 
-from wspy.logger import (
+from wspy.utils.logger import (
     logger,
     RedExit,
     ExitCode,
+)
+
+from wspy.utils.profile import (
+    ProfileManager,
+    AuthConfig,
+    AuthTokens,
 )
 
 __all__ = [
     "logger",
     "RedExit",
     "ExitCode",
+    "ProfileManager",
+    "AuthConfig",
+    "AuthTokens",
 ]
 
 class ExecutionContext(IntEnum):
