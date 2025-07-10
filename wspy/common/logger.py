@@ -1,23 +1,34 @@
+"""Logging utilities for wspy framework.
+
+This module provides a custom logging system that formats output for RED platform
+integration while maintaining compatibility with standard Python logging.
+"""
+
 import logging 
 import warnings 
 import os
-import _io
 import json 
 import sys
 
 from enum import IntEnum, StrEnum
 
+
 class ExecutionContext(IntEnum):
+    """Execution context enumeration for different runtime environments."""
     RED_INTERACTIVE = 0
     RED_SCHEDULER = 1
     LOCAL = 2
 
+
 class ResultType(StrEnum):
+    """Result type enumeration for log message categorization."""
     RESULT = "result"
     AUDIT = "audit"
     DETAIL = "detail"
 
+
 class ExitCode(StrEnum):
+    """Exit code enumeration for standardized exit status."""
     SUCCESS = "S"
     FAILURE = "E"
     WARNING = "W"
@@ -25,6 +36,11 @@ class ExitCode(StrEnum):
 
 
 def _current_execution_context() -> ExecutionContext:
+    """Determine the current execution context based on environment variables.
+    
+    Returns:
+        ExecutionContext: The detected execution context.
+    """
     job_key = os.environ.get("WSL_JOB_KEY")
     job_name = os.environ.get("WSL_JOB_NAME")
 
@@ -43,6 +59,11 @@ EXIT_IDENTIFIER: str = "__result__{err_code}"
 
 
 class RedFormatter(logging.Formatter):
+    """Custom formatter for RED platform log output.
+    
+    Formats log records as JSON with type, message, and status code fields.
+    """
+    
     level_to_type = {
         logging.DEBUG: ResultType.DETAIL.value,
         logging.INFO: ResultType.DETAIL.value,
@@ -60,6 +81,14 @@ class RedFormatter(logging.Formatter):
     }
 
     def format(self, record: logging.LogRecord) -> str:
+        """Format a log record as JSON.
+        
+        Args:
+            record: The log record to format.
+            
+        Returns:
+            str: JSON-formatted log message.
+        """
         msg = record.getMessage()
 
         data = {
@@ -78,13 +107,27 @@ class RedFormatter(logging.Formatter):
 
 
 class RedHandler(logging.StreamHandler):
+    """Custom stream handler with RED formatter."""
+    
     def __init__(self, stream):
+        """Initialize handler with RED formatter.
+        
+        Args:
+            stream: The stream to write logs to.
+        """
         super().__init__(stream)
         self.setFormatter(RedFormatter())
 
+
 class RedLogger:
+    """Main logger class for RED platform integration.
+    
+    Provides a unified logging interface that formats output for RED platform
+    while maintaining standard Python logging compatibility.
+    """
 
     def __init__(self):
+        """Initialize the RED logger with stdout/stderr handlers."""
         # Configure root logger to capture ALL logging
         root_logger = logging.getLogger()
         root_logger.setLevel(logging.DEBUG)
@@ -113,60 +156,76 @@ class RedLogger:
             "stderr": handler2,
         }
 
+        # Expose standard logging methods
         self.debug = self.logger.debug 
         self.info = self.logger.info 
         self.warning = self.logger.warning 
         self.error = self.logger.error 
         self.critical = self.logger.critical 
 
-
-
-    def set_log_level(self, level: str|int):
-        # only update stdout handler
+    def set_log_level(self, level: str | int) -> None:
+        """Set the logging level for stdout handler.
+        
+        Args:
+            level: Logging level (string or integer).
+        """
+        # Only update stdout handler
         if self.logger.getEffectiveLevel() >= logging.ERROR:
-            # don't do anything
+            # Don't do anything
             return 
         
         self._handlers["stdout"].setLevel(level)
 
-
-    def rreturn(self, exit_msg: ExitCode, msg: str = ""):
+    def rreturn(self, exit_msg: ExitCode, msg: str = "") -> None:
+        """Return with exit code and formatted message.
+        
+        Args:
+            exit_msg: Exit code enumeration value.
+            msg: Optional message to include in log.
+        """
         exit_code = 0 if exit_msg == ExitCode.SUCCESS else 1
-        exit_msg = EXIT_IDENTIFIER.format(err_code=exit_msg.value)
+        formatted_exit_msg = EXIT_IDENTIFIER.format(err_code=exit_msg.value)
 
-        if exit_code == 0: # success
-            self.logger.warning(msg+exit_msg)
+        if exit_code == 0:  # success
+            self.logger.warning(msg + formatted_exit_msg)
         else:
-            self.logger.error(msg+exit_msg)
+            self.logger.error(msg + formatted_exit_msg)
 
         sys.exit(exit_code)
 
     def _warn_redirect(self, message, category, filename, lineno, file=None, line=None):
+        """Redirect warnings to logger.
+        
+        Args:
+            message: Warning message.
+            category: Warning category.
+            filename: Source filename.
+            lineno: Line number.
+            file: File object (unused).
+            line: Line content (unused).
+        """
         msg = warnings.formatwarning(message, category, filename, lineno, line)
         self.logger.warning(msg)
 
 
+# Global logger instance
 logger = RedLogger()
 logger.set_log_level(logging.INFO)
-# warnings.showwarning = logger._warn_redirect 
 
+# Convenience function for exit
 RedExit = logger.rreturn
 
 
 if __name__ == "__main__":
+    """Test the logger functionality."""
     import requests
-
     logger.set_log_level(logging.DEBUG)
-
-    # print the current log level
-    # print(Red.logger.level)
-
     logger.debug("debug")
     logger.info("info")
     logger.warning("warning")
     logger.error("error")
-
     resp = requests.get("https://www.google.com")
-    logger.rreturn(ExitCode.SUCCESS, "done")
+    # logger.rreturn(ExitCode.SUCCESS, "done")
+    RedExit(ExitCode.SUCCESS, "done")
 
     
