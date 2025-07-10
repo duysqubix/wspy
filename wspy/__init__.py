@@ -2,7 +2,7 @@ import os
 from enum import IntEnum
 
 
-from wspy.common.logger import (
+from wspy.logger import (
     logger,
     RedExit,
     ExitCode,
