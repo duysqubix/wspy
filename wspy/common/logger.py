@@ -6,18 +6,10 @@ integration while maintaining compatibility with standard Python logging.
 
 import logging 
 import warnings 
-import os
 import json 
 import sys
 
-from enum import IntEnum, StrEnum
-
-
-class ExecutionContext(IntEnum):
-    """Execution context enumeration for different runtime environments."""
-    RED_INTERACTIVE = 0
-    RED_SCHEDULER = 1
-    LOCAL = 2
+from enum import StrEnum
 
 
 class ResultType(StrEnum):
@@ -35,25 +27,6 @@ class ExitCode(StrEnum):
     INFO = "I"
 
 
-def _current_execution_context() -> ExecutionContext:
-    """Determine the current execution context based on environment variables.
-    
-    Returns:
-        ExecutionContext: The detected execution context.
-    """
-    job_key = os.environ.get("WSL_JOB_KEY")
-    job_name = os.environ.get("WSL_JOB_NAME")
-
-    if not job_key or not job_name:
-        return ExecutionContext.LOCAL
-
-    if job_key == '0' and job_name == 'Develop':
-        return ExecutionContext.RED_INTERACTIVE 
-    
-    return ExecutionContext.RED_SCHEDULER
-
-
-CURRENT_EXECUTION_CONTEXT = _current_execution_context()
 
 EXIT_IDENTIFIER: str = "__result__{err_code}"
 
