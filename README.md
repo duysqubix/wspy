@@ -23,7 +23,7 @@ pip install -e .
 ## Quick Start
 
 ```python
-from wspy import logger, ProfileManager, AuthConfig, AuthTokens
+from wspy import logger, ProfileManager, AuthConfig, AuthTokens, RedExit
 
 # Initialize logging
 logger.info("Starting RED job")
@@ -40,7 +40,7 @@ tokens.update_token("token_1", "your_token_value", "Display Name")
 profile.set_auth_tokens("my_connection", tokens)
 
 # Log results
-logger.rreturn(logger.ExitCode.SUCCESS, "Job completed successfully")
+RedExit(logger.ExitCode.SUCCESS, "Job completed successfully")
 ```
 
 ## Core Components
@@ -50,7 +50,7 @@ logger.rreturn(logger.ExitCode.SUCCESS, "Job completed successfully")
 Provides RED-compatible JSON logging with standardized exit codes:
 
 ```python
-from wspy import logger, ExitCode
+from wspy import logger, ExitCode, RedExit
 
 # Standard logging
 logger.info("Processing data...")
@@ -58,8 +58,8 @@ logger.warning("Missing configuration")
 logger.error("Connection failed")
 
 # RED-specific result logging
-logger.rreturn(ExitCode.SUCCESS, "Job completed")
-logger.rreturn(ExitCode.FAILURE, "Job failed")
+RedExit(ExitCode.SUCCESS, "Job completed")
+RedExit(ExitCode.FAILURE, "Job failed")
 ```
 
 ### Profile Manager (`wspy.utils.profile`)
