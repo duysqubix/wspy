@@ -1,28 +1,36 @@
 #!/usr/bin/env python3
-"""Azure Entra ID token refresh script for PostgreSQL connections.
+"""Profile management utilities for PostgreSQL connection configurations.
 
-This script refreshes Azure Entra ID (formerly Azure AD) access tokens for
-PostgreSQL database connections stored in a profile file. It uses environment
-credentials to authenticate with Azure and updates the profile with fresh tokens.
+This module provides classes and utilities for managing PostgreSQL connection
+profiles that contain connection metadata, authentication configurations, and
+access tokens. It supports loading, modifying, and saving profile files in JSON
+format with proper authentication token management.
 
-Dependencies:
-    azure-identity: For Azure authentication
-    azure.core: For credential management
+The module includes:
+    - TokenName: Enumeration for token identifiers
+    - AuthToken: Data class for individual authentication tokens
+    - AuthTokens: Container for multiple authentication tokens
+    - AuthConfig: Configuration for authentication settings
+    - ProfileManager: Main class for profile file operations
 
 Example:
-    python main.py
 
-The script will:
-    1. Load a PostgreSQL profile file
-    2. Authenticate with Azure Entra ID using client credentials
-    3. Refresh the access token for the specified connection
-    4. Update the profile file with the new token
+```python
+    from wspy.utils.profile import ProfileManager, TokenName, AuthConfig, AuthTokens
+
+    with ProfileManager("profile.json") as pm:
+        # Update authentication tokens
+        tokens = pm.get_auth_tokens("connection_name")
+        tokens.update_token(TokenName.TOKEN_1, "new_token_value", "Token Display Name")
+        pm.set_auth_tokens("connection_name", tokens)
+
+        # Update authentication configuration
+        config = pm.get_auth_config("connection_name")
+        config.authScriptCommand = "echo 'authentication script'"
+        config.authExpiresAfterMins = 60
+        pm.set_auth_config("connection_name", config)
+```
 """
-
-#
-# Dependencies:
-#   - azure-identity
-#
 
 from typing import Any, Self
 from dataclasses import dataclass, field
@@ -34,6 +42,17 @@ from wspy.utils.logger import logger
 
 
 class TokenName(StrEnum):
+    """Enumeration for authentication token identifiers.
+
+    Provides standardized names for accessing different token slots
+    in the authentication configuration.
+
+    Attributes:
+        TOKEN_1: First token slot identifier.
+        TOKEN_2: Second token slot identifier.
+        TOKEN_3: Third token slot identifier.
+    """
+
     TOKEN_1 = "token_1"
     TOKEN_2 = "token_2"
     TOKEN_3 = "token_3"
@@ -42,6 +61,9 @@ class TokenName(StrEnum):
 @dataclass
 class AuthToken:
     """Represents an authentication token with its display name.
+
+    This data class encapsulates a single authentication token along with
+    a human-readable display name for identification purposes.
 
     Attributes:
         value: The token value string.
@@ -64,6 +86,10 @@ class AuthToken:
 class AuthTokens:
     """Container for multiple authentication tokens.
 
+    This data class manages up to three authentication tokens, providing
+    methods to update individual tokens and convert the entire container
+    to/from JSON format.
+
     Attributes:
         token_1: First authentication token.
         token_2: Second authentication token.
@@ -81,6 +107,9 @@ class AuthTokens:
             token_name: Name of the token attribute to update (e.g., 'token_1').
             value: New token value.
             displayName: New display name for the token.
+
+        Returns:
+            Self for method chaining.
         """
         setattr(self, token_name.value, AuthToken(value=value, displayName=displayName))
         return self
@@ -127,6 +156,9 @@ class AuthTokens:
 class AuthConfig:
     """Configuration for authentication settings.
 
+    This data class holds authentication-related configuration including
+    script commands and token expiration settings.
+
     Attributes:
         authScriptCommand: Command to execute for authentication.
         authExpiresAfterMins: Token expiration time in minutes.
@@ -167,11 +199,16 @@ class ProfileManager:
 
     This class handles loading, modifying, and saving PostgreSQL connection
     profiles that contain connection metadata and authentication information.
+    It provides a context manager interface for safe file operations and
+    supports both dry-run and formatted JSON output modes.
+
+    The ProfileManager can work with both root-level profiles and nested
+    connection configurations, automatically handling the different structures.
 
     Attributes:
         profile_path: Path to the profile JSON file.
         profile: The loaded profile data as a dictionary.
-        auto_flush: Whether to automatically save changes to file.
+        dry_run: Whether to perform operations without saving to file.
         format_json: Whether to format JSON output with indentation.
     """
 
@@ -180,8 +217,8 @@ class ProfileManager:
 
         Args:
             profile_path: Path to the profile JSON file to load.
-            auto_flush: If True, automatically flush the profile to file after changes.
-            format_json: If True, format JSON output with indentation.
+            dry_run: If True, operations will not write to the file.
+            format_json: If True, JSON output will be formatted with indentation.
         """
         self.profile_path = profile_path
         logger.debug(f"Loading profile from {self.profile_path}")
@@ -191,9 +228,21 @@ class ProfileManager:
         self.format_json = format_json
 
     def __enter__(self):
+        """Enter the context manager.
+
+        Returns:
+            Self for use in context manager.
+        """
         return self
 
     def __exit__(self, exc_type, exc_value, traceback):
+        """Exit the context manager and flush changes.
+
+        Args:
+            exc_type: Exception type if an exception occurred.
+            exc_value: Exception value if an exception occurred.
+            traceback: Traceback if an exception occurred.
+        """
         self.flush(dry_run=self.dry_run)
 
     def flush(self, dry_run=False, indent=4):
@@ -216,7 +265,8 @@ class ProfileManager:
         """Get a specific connection from the profile.
 
         Args:
-            connection_name: Name of the connection to retrieve.
+            connection_name: Name of the connection to retrieve. Use "root" for
+                the root-level profile configuration.
 
         Returns:
             Connection metadata dictionary.
@@ -251,6 +301,9 @@ class ProfileManager:
     def get_auth_config(self, connection_name: str) -> AuthConfig:
         """Get authentication configuration for a connection.
 
+        If no authentication configuration exists for the connection, a new
+        empty configuration will be created and saved.
+
         Args:
             connection_name: Name of the connection to retrieve config for.
 
@@ -281,6 +334,9 @@ class ProfileManager:
     def get_auth_tokens(self, connection_name: str) -> AuthTokens:
         """Get authentication tokens for a connection.
 
+        If no authentication tokens exist for the connection, an empty
+        AuthTokens instance will be returned.
+
         Args:
             connection_name: Name of the connection to retrieve tokens for.
 
@@ -294,6 +350,11 @@ class ProfileManager:
 
 
 if __name__ == "__main__":
+    """Example usage of the ProfileManager class.
+    
+    This section demonstrates how to use the ProfileManager to update
+    authentication configurations and tokens in a profile file.
+    """
     PROFILE_PATH = "./LOCAL_PSQL_REPO.profile"
     CONNECTION_NAME = "Database Source System"
 
