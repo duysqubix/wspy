@@ -7,6 +7,8 @@ A Python SDK for interacting with WhereScape RED platform, providing utilities f
 - **RED Platform Integration**: JSON-formatted logging compatible with WhereScape RED
 - **Authentication Management**: Azure Entra ID token refresh and management
 - **Profile Management**: PostgreSQL connection profile handling
+- **Database Utilities**: Sync and manage RED Meta Repository parameters and metadata
+- **Encryption Utility**: Windows DPAPI-based encryption for secure secrets
 - **Execution Context Detection**: Automatic detection of RED interactive vs scheduler environments
 - **Dual Stream Logging**: Separate stdout/stderr handling for different log levels
 
@@ -88,6 +90,40 @@ tokens.update_token("token_1", "new_token", "Azure Token")
 profile.set_auth_tokens("my_db", tokens)
 ```
 
+### Database Utilities (`wspy.database.sync`)
+
+Provides classes for interacting with a RED Meta Repository database, including parameter management and raw SQL execution.
+
+```python
+from wspy import SyncMetaRepo, Parameter, ProcResult
+
+# Connect to the RED Meta Repository (using DSN or environment variables)
+with SyncMetaRepo(odbc_dns="MY_DSN") as repo:
+    # Read a parameter
+    param = repo.parameters["my_param"]
+    print(param.p_value)
+
+    # Write a parameter
+    repo.parameters["my_param"] = "new_value"
+
+    # Use ProcResult for standardized results
+    result = repo.parameters.set(Parameter("my_param", "value"))
+    if result == ProcResult.UPDATED:
+        print("Parameter updated!")
+```
+
+### Encryption Utility (`wspy.utils.encrypt`)
+
+Provides DPAPI-based encryption for Windows systems (requires RED installation):
+
+```python
+from wspy import DPAPIEncrypt
+
+encryptor = DPAPIEncrypt(red_install_dir=r"C:\\Program Files\\Wherescape\\RED")
+encrypted = encryptor.encrypt(b"my_secret")
+decrypted = encryptor.decrypt(encrypted)
+```
+
 ### Execution Context
 
 Automatically detects RED environment:
@@ -102,6 +138,16 @@ elif CURRENT_EXECUTION_CONTEXT == ExecutionContext.RED_SCHEDULER:
 else:
     logger.info("Running locally")
 ```
+
+## Public API
+
+The following are available for import from `wspy`:
+
+- `logger`, `RedExit`, `ExitCode`
+- `ProfileManager`, `AuthConfig`, `AuthTokens`, `TokenName`, `AuthToken`
+- `DPAPIEncrypt`
+- `SyncMetaRepo`, `Parameter`, `ProcResult`
+- `ExecutionContext`, `CURRENT_EXECUTION_CONTEXT`
 
 ## Development
 
