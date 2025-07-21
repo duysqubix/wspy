@@ -28,8 +28,6 @@ from typing import Optional, Any
 from functools import cached_property
 from enum import IntEnum
 
-from psycopg.rows import TupleRow
-
 from wspy.database.common import (
     is_windows,
     get_windows_odbc_connstr,
@@ -101,6 +99,21 @@ class Parameters:
         """
         self.db_conn = db_conn
         self._cache: dict[str, Parameter] = {}
+
+    def __getitem__(self, var_name: str | Parameter) -> Parameter:
+        """Retrieves a parameter from the database or cache."""
+        return self.get(var_name)
+
+    def __setitem__(self, var_name: str, value: str | Parameter):
+        """Sets a parameter value in the database."""
+        if isinstance(value, Parameter):
+            self.set(value)
+        else:
+            self.set(Parameter(name=var_name, p_value=value))
+
+    def __delitem__(self, var_name: str):
+        """Only deletes from cache. Deleting from the database is not supported."""
+        del self._cache[var_name]
 
     def get(self, var_name: str | Parameter, refresh: bool = False) -> Parameter:
         """Retrieves a parameter from the database or cache.
@@ -205,7 +218,7 @@ class SyncBaseDB:
         query: str,
         params: dict[str, Any] = {},
         row_factory: Optional[psycopg.rows.RowFactory] = None,
-    ) -> list[TupleRow | None]:
+    ) -> Any:
         """Executes a raw SQL query.
 
         Args:
@@ -214,7 +227,7 @@ class SyncBaseDB:
             row_factory (Optional[psycopg.rows.RowFactory]): Row factory for result formatting.
 
         Returns:
-            list[TupleRow | None]: Query results.
+            Any: Query results.
         """
         with self.conn.cursor(row_factory=row_factory) as cursor:
             cursor.execute(query, params)
