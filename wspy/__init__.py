@@ -16,6 +16,10 @@ from wspy.utils.profile import (
     AuthToken,
 )
 
+from wspy.utils.encrypt import (
+    DPAPIEncrypt,
+)
+
 __all__ = [
     "logger",
     "RedExit",
@@ -25,6 +29,7 @@ __all__ = [
     "AuthTokens",
     "TokenName",
     "AuthToken",
+    "DPAPIEncrypt",
 ]
 
 

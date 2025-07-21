@@ -108,23 +108,4 @@ else:
 ```bash
 # Install dependencies
 uv sync
-
-# Run tests
-python -m pytest
-
-# Format code
-just format
-
-# Commit with AI-generated messages
-just commit-and-push
 ```
-
-## Dependencies
-
-- `azure-identity>=1.23.0` - Azure authentication
-- `pyodbc>=5.2.0` - Database connectivity
-- `requests>=2.32.4` - HTTP requests
-
-## License
-
-[Add your license information here]

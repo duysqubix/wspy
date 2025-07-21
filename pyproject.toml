@@ -1,0 +1,18 @@
+[project]
+name = "wspy"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = "<3.14,>=3.10"
+dependencies = [
+    "azure-identity>=1.23.0",
+    "pyodbc>=5.2.0",
+    "requests>=2.32.4",
+]
+
+
+[tool.ruff.lint]
+select = ["ALL"]
+
+[tool.ruff]
+line-length = 120

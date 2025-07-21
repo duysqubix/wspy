@@ -32,6 +32,7 @@ Example:
 ```
 """
 
+import copy
 from typing import Any, Self
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -222,8 +223,10 @@ class ProfileManager:
         """
         self.profile_path = profile_path
         logger.debug(f"Loading profile from {self.profile_path}")
+        with open(self.profile_path, "r") as f:
+            self.profile: dict[str, Any] = json.load(f)
 
-        self.profile: dict[str, Any] = json.load(open(self.profile_path))
+        self.profile_original = copy.deepcopy(self.profile)
         self.dry_run = dry_run
         self.format_json = format_json
 
@@ -255,11 +258,17 @@ class ProfileManager:
         if dry_run:
             logger.debug(json.dumps(self.profile, indent=indent))
             return
-        logger.debug(
-            f"Flushing profile to {self.profile_path}, format_json={self.format_json}"
-        )
-        with open(self.profile_path, "w") as f:
-            json.dump(self.profile, f, indent=indent if self.format_json else None)
+        logger.debug(f"Flushing profile to {self.profile_path}, format_json={self.format_json}")
+
+        try:
+            with open(self.profile_path, "w") as f:
+                json.dump(self.profile, f, indent=indent if self.format_json else None)
+        except Exception as e:
+            logger.error(f"Failed to flush profile to {self.profile_path}: {e}")
+            with open(self.profile_path, "w") as f:
+                logger.info("Rolling back to original profile")
+                json.dump(self.profile_original, f, indent=indent if self.format_json else None)
+            raise e
 
     def get_connection(self, connection_name: str) -> dict[str, Any]:
         """Get a specific connection from the profile.
@@ -294,9 +303,7 @@ class ProfileManager:
         """
         conn = self.get_connection(connection_name)
         conn["authConfig"] = auth_config.to_json()
-        logger.debug(
-            f"Setting auth config for {connection_name} to {auth_config.to_json()}"
-        )
+        logger.debug(f"Setting auth config for {connection_name}")
 
     def get_auth_config(self, connection_name: str) -> AuthConfig:
         """Get authentication configuration for a connection.
@@ -327,9 +334,7 @@ class ProfileManager:
         """
         conn = self.get_connection(connection_name)
         conn["authTokens"] = auth_tokens.to_json()
-        logger.debug(
-            f"Setting auth tokens for {connection_name} to {auth_tokens.to_json()}"
-        )
+        logger.debug(f"Setting auth tokens for {connection_name}")
 
     def get_auth_tokens(self, connection_name: str) -> AuthTokens:
         """Get authentication tokens for a connection.
