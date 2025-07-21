@@ -20,6 +20,12 @@ from wspy.utils.encrypt import (
     DPAPIEncrypt,
 )
 
+from wspy.database import (
+    SyncMetaRepo,
+    Parameter,
+    ProcResult,
+)
+
 __all__ = [
     "logger",
     "RedExit",
@@ -30,6 +36,9 @@ __all__ = [
     "TokenName",
     "AuthToken",
     "DPAPIEncrypt",
+    "SyncMetaRepo",
+    "Parameter",
+    "ProcResult",
 ]
 
 
