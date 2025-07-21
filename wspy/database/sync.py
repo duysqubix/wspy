@@ -266,7 +266,7 @@ class SyncMetaRepo(SyncBaseDB):
         super().__init__(**conn_args)
 
     @cached_property
-    def parameter(self):
+    def parameters(self) -> Parameters:
         """Returns a Parameters instance for parameter operations.
 
         Returns:
