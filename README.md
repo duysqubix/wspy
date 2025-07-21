@@ -25,24 +25,38 @@ pip install -e .
 ## Quick Start
 
 ```python
-from wspy import logger, ProfileManager, AuthConfig, AuthTokens, RedExit
+import os
+from wspy import (  logger,
+                    ProfileManager,
+                    AuthConfig,
+                    AuthTokens,
+                    RedExit,
+                    SyncMetaRepo
+                    Parameter,)
+
+META_DB_DSN = os.environ['WSL_META_DSN']
 
 # Initialize logging
 logger.info("Starting RED job")
 
-# Load a connection profile
-profile = ProfileManager("path/to/profile.json")
+with SyncMetaRepo(odbc_dsn=META_DB_DSN) as repo:
+    # Load a connection profile
+    profile = ProfileManager(repo.parameters["PROFILE_PATH"].p_value)
 
-# Get connection details
-connection = profile.get_connection("my_connection")
+    # Get connection details
+    connection = profile.get_connection("root")
 
-# Set authentication tokens
-tokens = AuthTokens()
-tokens.update_token("token_1", "your_token_value", "Display Name")
-profile.set_auth_tokens("my_connection", tokens)
+    # Set authentication tokens
+    tokens = AuthTokens()
+    tokens.update_token("token_1", "your_token_value", "Display Name")
+    profile.set_auth_tokens("my_connection", tokens)
 
-# Log results
-RedExit(ExitCode.SUCCESS, "Job completed successfully")
+
+    # create or update parameters in Repo
+    repo.parameters["JOB_SUCCES"] = Parameter(p_value="Job Succeeded" p_comment="", p_name="JOB SUCCESS")
+
+    # Log results
+    RedExit(ExitCode.SUCCESS, "Job completed successfully")
 ```
 
 ## Core Components
