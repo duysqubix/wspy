@@ -13,6 +13,8 @@ Functions:
 
 import os
 import configparser
+import re
+from dataclasses import dataclass
 
 from pathlib import Path
 
@@ -95,7 +97,6 @@ def get_windows_odbc_connstr(dsn: str, **additional_args):
         "sslmode": sslmode,
         **additional_args,
     }
-
     return {k: v[0] for k, v in all_args.items()}
 
 
@@ -152,6 +153,13 @@ def get_linux_odbc_connstr(dsn: str, odbc_path: str = "/etc/odbc.ini", **additio
         raise e
 
 
+def get_odbc_connstr(dsn: str, **additional_args):
+    if is_windows():
+        return get_windows_odbc_connstr(dsn, **additional_args)
+    else:
+        return get_linux_odbc_connstr(dsn, **additional_args)
+
+
 def get_env_connstr(**additional_args) -> dict[str, str]:
     """Retrieve database connection parameters from environment variables.
 
@@ -193,3 +201,97 @@ def get_env_connstr(**additional_args) -> dict[str, str]:
     }
 
     return conn_args
+
+
+@dataclass
+class PGFileEntry:
+    hostname: str
+    port: str
+    database: str
+    username: str
+    password: str
+
+    def _clean_str(self, s: str) -> str:
+        s = str(s).replace("\\\\", "\\").replace("\\:", ":")
+        return s.replace("\\", "\\\\").replace(":", "\\:")
+
+    def __post_init__(self):
+        self.hostname = self._clean_str(self.hostname)
+        self.database = self._clean_str(self.database)
+        self.username = self._clean_str(self.username)
+        self.password = self._clean_str(self.password)
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, PGFileEntry):
+            raise ValueError(f"Cannot compare PGFileEntry with {type(other)}")
+
+        return self.hostname == other.hostname and self.port == other.port and self.database == other.database
+
+
+class PGFileManager:
+    def __init__(self, pgfile_path: str | Path | None = None):
+        if not pgfile_path:
+            if os.name == "nt":
+                pgfile_path = Path(os.environ["APPDATA"]) / "postgresql" / "pgpass.conf"
+            else:
+                pgfile_path = Path.home() / ".pgpass"
+
+            # if environment var is defined, that takes priority
+            if os.environ.get("PGPASSFILE"):
+                pgfile_path = os.environ["PGPASSFILE"]
+
+        self.pgfile_path = Path(pgfile_path)
+        self.entries: list[PGFileEntry] = []
+
+    def __enter__(self):
+        if not self.pgfile_path.exists():
+            self.pgfile_path.parent.mkdir(parents=True, exist_ok=True)
+            self.pgfile_path.touch()
+
+        self.read()
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        self.flush()
+
+    def read(self) -> list[PGFileEntry]:
+        with open(self.pgfile_path, "r") as f:
+            for line in f:
+                if line.startswith("#") or not line.strip():
+                    continue
+
+                parts = re.split(r"(?<!\\):", line.strip())
+                if not len(parts) == 5:
+                    raise ValueError(f"Invalid line in pgpass file: {line}")
+                self.entries.append(PGFileEntry(*parts))
+
+        return self.entries
+
+    def compile(self) -> str:
+        return "\n".join(
+            [
+                f"{entry.hostname}:{entry.port}:{entry.database}:{entry.username}:{entry.password}"
+                for entry in self.entries
+            ]
+        )
+
+    def upsert(self, entry: PGFileEntry):
+        if not self.entries:
+            self.entries.append(entry)
+            return
+
+        for existing_entry in self.entries:
+            if entry == existing_entry:
+                self.entries.remove(existing_entry)
+                break
+
+        self.entries.append(entry)
+
+    def remove(self, entry: PGFileEntry):
+        for existing_entry in self.entries:
+            if entry == existing_entry:
+                self.entries.remove(existing_entry)
+
+    def flush(self):
+        with open(self.pgfile_path, "w") as f:
+            f.write(self.compile())

@@ -213,6 +213,28 @@ class ProfileManager:
         format_json: Whether to format JSON output with indentation.
     """
 
+    @classmethod
+    def empty(self, profile_path: str):
+        """Create an empty profile file.
+
+        Args:
+            profile_path: Path to the profile JSON file to create.
+        """
+        skeleton = {
+            "redConnectionMethod": "Advanced Connect",
+            "redServerPort": "",
+            "redUserId": "",
+            "redUserPwd": "",
+            "redConnectionString": "",
+            "redServer": "",
+            "redDsn": "",
+            "redDatabase": "",
+            "redDsnArchitecture": "",
+            "connections": [],
+        }
+        with open(profile_path, "w") as f:
+            json.dump(skeleton, f)
+
     def __init__(self, profile_path: str, dry_run=False, format_json=False):
         """Initialize the profile manager.
 

@@ -23,6 +23,7 @@ Authentication Order (How We Find Your Database):
 
 import psycopg
 import dataclasses
+import os
 
 from typing import Optional, Any
 from functools import cached_property
@@ -34,6 +35,7 @@ from wspy.database.common import (
     get_linux_odbc_connstr,
     get_env_connstr,
 )
+
 from wspy import logger
 
 
@@ -253,6 +255,21 @@ class SyncMetaRepo(SyncBaseDB):
             else:
                 logger.info("Detected non-Windows environment")
                 conn_args = get_linux_odbc_connstr(odbc_dns, **extra_conn_args)
+            required_conn_args = ["host", "dbname", "uid", "password"]
+            missing_args = [arg for arg in required_conn_args if arg not in conn_args or not (conn_args[arg])]
+            if missing_args:
+                logger.info(
+                    "Required connection arguments not found in ODBC registry, falling back to environment variables"
+                )
+                if "host" in missing_args:
+                    conn_args["host"] = os.environ.get("PGHOST")
+                if "dbname" in missing_args:
+                    conn_args["dbname"] = os.environ.get("PGDATABASE")
+                if "uid" in missing_args:
+                    conn_args["uid"] = os.environ.get("PGUSER")
+                if "password" in missing_args:
+                    conn_args["password"] = os.environ.get("PGPASSWORD")
+
         except Exception as e:
             logger.warning(f"Unable to obtain connection arguments from a ODBC registry: {e}")
             logger.info("Falling back to connection arguments from environment variables")
@@ -263,7 +280,7 @@ class SyncMetaRepo(SyncBaseDB):
         if not conn_args:
             conn_args = get_env_connstr(**extra_conn_args)
 
-        super().__init__(**conn_args)
+        return super().__init__(**conn_args)
 
     @cached_property
     def parameters(self) -> Parameters:
