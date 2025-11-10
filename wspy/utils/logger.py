@@ -16,9 +16,9 @@ Key Features:
 - Compatible with standard Python logging levels
 """
 
-import logging 
-import warnings 
-import json 
+import logging
+import warnings
+import json
 import sys
 
 from enum import StrEnum
@@ -26,12 +26,13 @@ from enum import StrEnum
 
 class ResultType(StrEnum):
     """Result type enumeration for log message categorization.
-    
+
     Attributes:
         RESULT: Final result messages with exit codes
         AUDIT: Warning and error messages for auditing
         DETAIL: Informational and debug messages
     """
+
     RESULT = "result"
     AUDIT = "audit"
     DETAIL = "detail"
@@ -39,13 +40,14 @@ class ResultType(StrEnum):
 
 class ExitCode(StrEnum):
     """Exit code enumeration for standardized exit status.
-    
+
     Attributes:
         SUCCESS: Successful execution (exit code 0)
         FAILURE: Error occurred (exit code 1)
         WARNING: Warning condition
         INFO: Informational message
     """
+
     SUCCESS = "S"
     FAILURE = "E"
     WARNING = "W"
@@ -58,12 +60,12 @@ EXIT_IDENTIFIER: str = "__result__{err_code}"
 
 class RedFormatter(logging.Formatter):
     """Custom formatter for RED platform log output.
-    
+
     Formats log records as JSON with type, message, and status code fields.
     Automatically categorizes messages based on log level and handles special
     exit code formatting.
     """
-    
+
     # Mapping of log levels to result types
     level_to_type = {
         logging.DEBUG: ResultType.DETAIL.value,
@@ -84,13 +86,13 @@ class RedFormatter(logging.Formatter):
 
     def format(self, record: logging.LogRecord) -> str:
         """Format a log record as JSON.
-        
+
         Args:
             record: The log record to format.
-            
+
         Returns:
             str: JSON-formatted log message with type, message, and statusCode fields.
-            
+
         Note:
             Messages containing '__result__' are treated as exit messages and
             parsed to extract the exit code and original message.
@@ -102,11 +104,11 @@ class RedFormatter(logging.Formatter):
             "message": record.getMessage(),
             "statusCode": self.level_to_code.get(record.levelno, ExitCode.INFO.value),
         }
-        
+
         # Handle exit messages with embedded exit codes
-        if '__result__' in msg:
-            orig_msg = msg.split('__result__')[0]
-            data["statusCode"] = msg.split('__result__')[1]
+        if "__result__" in msg:
+            orig_msg = msg.split("__result__")[0]
+            data["statusCode"] = msg.split("__result__")[1]
             data["message"] = orig_msg
             data["type"] = ResultType.RESULT.value
 
@@ -115,13 +117,13 @@ class RedFormatter(logging.Formatter):
 
 class RedHandler(logging.StreamHandler):
     """Custom stream handler with RED formatter.
-    
+
     Extends StreamHandler to automatically use RedFormatter for JSON output.
     """
-    
+
     def __init__(self, stream):
         """Initialize handler with RED formatter.
-        
+
         Args:
             stream: The stream to write logs to (e.g., sys.stdout, sys.stderr).
         """
@@ -131,34 +133,34 @@ class RedHandler(logging.StreamHandler):
 
 class RedLogger:
     """Main logger class for RED platform integration.
-    
+
     Provides a unified logging interface that formats output for RED platform
     while maintaining standard Python logging compatibility. Configures dual
     stream handling with appropriate log level filtering.
-    
+
     Attributes:
         logger: The configured root logger instance
         _handlers: Dictionary containing stdout and stderr handlers
     """
 
-    def __init__(self):
+    def __init__(self, handlers: list[RedHandler | logging.Handler] = []):
         """Initialize the RED logger with stdout/stderr handlers.
-        
+
         Sets up dual stream handling:
         - stdout: Handles INFO and WARNING levels
         - stderr: Handles ERROR and CRITICAL levels
-        
+
         Also configures warning redirection to the logger.
         """
         # Configure root logger to capture ALL logging
         root_logger = logging.getLogger()
         root_logger.setLevel(logging.DEBUG)
         root_logger.propagate = True
-        
+
         # Remove existing handlers to avoid duplicates
         for handler in root_logger.handlers[:]:
             root_logger.removeHandler(handler)
-        
+
         # Add stdout handler for info/warning messages
         handler = RedHandler(stream=sys.stdout)
         handler.setLevel(logging.INFO)  # Default level
@@ -169,9 +171,11 @@ class RedLogger:
         handler2.setLevel(logging.ERROR)
         handler2.addFilter(lambda record: record.levelno >= logging.ERROR)
 
-        
         root_logger.addHandler(handler)
         root_logger.addHandler(handler2)
+
+        for handler in handlers:
+            root_logger.addHandler(handler)
 
         self.logger = root_logger
         self._handlers = {
@@ -180,18 +184,18 @@ class RedLogger:
         }
 
         # Expose standard logging methods for convenience
-        self.debug = self.logger.debug 
-        self.info = self.logger.info 
-        self.warning = self.logger.warning 
-        self.error = self.logger.error 
-        self.critical = self.logger.critical 
+        self.debug = self.logger.debug
+        self.info = self.logger.info
+        self.warning = self.logger.warning
+        self.error = self.logger.error
+        self.critical = self.logger.critical
 
         # Redirect warnings to logger
         warnings.showwarning = self._warn_redirect
 
     def get_log_levels(self) -> dict[str, int]:
         """Get the current log levels.
-        
+
         Returns:
             dict: Dictionary containing log levels for stdout and stderr.
         """
@@ -199,10 +203,10 @@ class RedLogger:
 
     def set_log_level(self, level: str | int) -> None:
         """Set the logging level for stdout handler.
-        
+
         Args:
             level: Logging level as string ('DEBUG', 'INFO', etc.) or integer.
-            
+
         Note:
             Only affects the stdout handler. Stderr handler remains at ERROR level.
             If root logger level is ERROR or higher, this method has no effect.
@@ -210,19 +214,19 @@ class RedLogger:
         # Only update stdout handler
         if self.logger.getEffectiveLevel() >= logging.ERROR:
             # Don't do anything
-            return 
-        
+            return
+
         self._handlers["stdout"].setLevel(level)
 
     def rreturn(self, exit_msg: ExitCode, msg: str = "") -> None:
         """Return with exit code and formatted message.
-        
+
         Logs the message with the specified exit code and terminates the program.
-        
+
         Args:
             exit_msg: Exit code enumeration value (SUCCESS, FAILURE, etc.)
             msg: Optional message to include in log before exit.
-            
+
         Note:
             - SUCCESS exit codes log as WARNING level
             - FAILURE exit codes log as ERROR level
@@ -240,10 +244,10 @@ class RedLogger:
 
     def _warn_redirect(self, message, category, filename, lineno, file=None, line=None):
         """Redirect warnings to logger.
-        
+
         This method is assigned to warnings.showwarning to capture all warnings
         and format them through the logger.
-        
+
         Args:
             message: Warning message.
             category: Warning category.
@@ -270,6 +274,7 @@ if __name__ == "__main__":
     Demonstrates various logging levels and exit functionality.
     """
     import requests
+
     logger.set_log_level(logging.DEBUG)
     logger.debug("debug")
     logger.info("info")
@@ -278,5 +283,3 @@ if __name__ == "__main__":
     resp = requests.get("https://www.google.com")
     # logger.rreturn(ExitCode.SUCCESS, "done")
     RedExit(ExitCode.SUCCESS, "done")
-
-    

@@ -41,9 +41,15 @@ class InteractiveEntraOAuth2:
     def __init__(
         self,
         scopes: str,
-        token_cache_file: str | Path = (Path(tempfile.gettempdir()) / ".ws-entra-token-cache.bin"),
+        token_cache_file: Path = (Path(tempfile.gettempdir()) / ".ws-entra-token-cache.bin"),
         encrypt_cls: type[BaseEncryptUtility] | None = None,
     ):
+        try:
+            token_cache_file = Path(token_cache_file)
+        except Exception as e:
+            logger.error(f"Error converting token cache file to Path: {e}")
+            raise e
+
         self._scopes = scopes
         self._credential = InteractiveBrowserCredential(_cache=PersistedTokenCache())
         self._token_cache_file = token_cache_file
@@ -81,7 +87,7 @@ class InteractiveEntraOAuth2:
                 f.write(json.dumps(data_store))
 
         else:
-            logger.debug("Token cache file found, running silent workflow")
+            logger.debug(f"Token cache file found [{self._token_cache_file}], running silent workflow")
             self.token = None
             token_cache = PersistedTokenCache()
             try:
