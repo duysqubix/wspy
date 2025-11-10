@@ -2,6 +2,8 @@ import os
 from enum import IntEnum
 
 
+__version__ = "0.1.1"
+
 from wspy.utils.logger import (
     logger,
     RedExit,
