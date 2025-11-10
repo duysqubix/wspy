@@ -136,7 +136,10 @@ class InteractiveEntraOAuth2:
                 expires_on=expires_on,
             )
         logger.info("Token acquired")
-        logger.info(f"Token expires on: {token.expires_on}")
+        expires_utc = datetime.datetime.fromtimestamp(token.expires_on, tz=datetime.timezone.utc).strftime(
+            "%Y-%m-%d %H:%M:%S UTC"
+        )
+        logger.info(f"Token expires on (UTC): {expires_utc}")
         return token
 
 
