@@ -39,7 +39,7 @@ from enum import StrEnum
 
 import json
 
-from wspy.utils.logger import logger
+from wspy.utils.log import _internal_log
 
 
 class TokenName(StrEnum):
@@ -244,7 +244,7 @@ class ProfileManager:
             format_json: If True, JSON output will be formatted with indentation.
         """
         self.profile_path = profile_path
-        logger.debug(f"Loading profile from {self.profile_path}")
+        _internal_log("DEBUG", f"Loading profile from {self.profile_path}")
         with open(self.profile_path, "r") as f:
             self.profile: dict[str, Any] = json.load(f)
 
@@ -278,17 +278,17 @@ class ProfileManager:
             indent: JSON indentation level for pretty printing.
         """
         if dry_run:
-            logger.debug(json.dumps(self.profile, indent=indent))
+            _internal_log("DEBUG", json.dumps(self.profile, indent=indent))
             return
-        logger.debug(f"Flushing profile to {self.profile_path}, format_json={self.format_json}")
+        _internal_log("DEBUG", f"Flushing profile to {self.profile_path}, format_json={self.format_json}")
 
         try:
             with open(self.profile_path, "w") as f:
                 json.dump(self.profile, f, indent=indent if self.format_json else None)
         except Exception as e:
-            logger.error(f"Failed to flush profile to {self.profile_path}: {e}")
+            _internal_log("ERROR", f"Failed to flush profile to {self.profile_path}: {e}")
             with open(self.profile_path, "w") as f:
-                logger.info("Rolling back to original profile")
+                _internal_log("INFO", "Rolling back to original profile")
                 json.dump(self.profile_original, f, indent=indent if self.format_json else None)
             raise e
 
@@ -305,7 +305,7 @@ class ProfileManager:
         Raises:
             ValueError: If the connection is not found in the profile.
         """
-        logger.debug(f"Getting connection {connection_name} from profile")
+        _internal_log("DEBUG", f"Getting connection {connection_name} from profile")
 
         if connection_name.lower() == "root":
             return self.profile
@@ -325,7 +325,7 @@ class ProfileManager:
         """
         conn = self.get_connection(connection_name)
         conn["authConfig"] = auth_config.to_json()
-        logger.debug(f"Setting auth config for {connection_name}")
+        _internal_log("DEBUG", f"Setting auth config for {connection_name}")
 
     def get_auth_config(self, connection_name: str) -> AuthConfig:
         """Get authentication configuration for a connection.
@@ -356,7 +356,7 @@ class ProfileManager:
         """
         conn = self.get_connection(connection_name)
         conn["authTokens"] = auth_tokens.to_json()
-        logger.debug(f"Setting auth tokens for {connection_name}")
+        _internal_log("DEBUG", f"Setting auth tokens for {connection_name}")
 
     def get_auth_tokens(self, connection_name: str) -> AuthTokens:
         """Get authentication tokens for a connection.

@@ -18,7 +18,7 @@ from dataclasses import dataclass
 
 from pathlib import Path
 
-from wspy.utils.logger import logger
+from wspy.utils.log import _internal_log
 
 winreg = None
 
@@ -69,14 +69,14 @@ def get_windows_odbc_connstr(dsn: str, **additional_args):
     try:
         key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, rf"SOFTWARE\ODBC\ODBC.INI\{dsn}", 0, winreg.KEY_READ)
     except FileNotFoundError:
-        logger.info("ODBC connection registry not found for Current User")
+        _internal_log("INFO", "ODBC connection registry not found for Current User")
         try:
             key = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, rf"SOFTWARE\ODBC\ODBC.INI\{dsn}", 0, winreg.KEY_READ)
         except FileNotFoundError:
-            logger.info("ODBC connection registry not found for Local Machine")
+            _internal_log("INFO", "ODBC connection registry not found for Local Machine")
             raise FileNotFoundError(f"ODBC connection registry not found for {dsn}")
     except Exception as e:
-        logger.error(f"Error opening registry key: {e}")
+        _internal_log("ERROR", f"Error opening registry key: {e}")
         raise e
 
     host = winreg.QueryValueEx(key, "servername")
@@ -149,7 +149,7 @@ def get_linux_odbc_connstr(dsn: str, odbc_path: str = "/etc/odbc.ini", **additio
         }
 
     except Exception as e:
-        logger.error(f"Error reading ODBC connection registry: {repr(e)}")
+        _internal_log("ERROR", f"Error reading ODBC connection registry: {repr(e)}")
         raise e
 
 
