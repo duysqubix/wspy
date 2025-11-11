@@ -1,14 +1,7 @@
-import os
-from enum import IntEnum
+import importlib.metadata
+from contextlib import suppress
+from pathlib import Path
 
-
-__version__ = "0.1.1"
-
-from wspy.utils.logger import (
-    logger,
-    RedExit,
-    ExitCode,
-)
 
 from wspy.utils.profile import (
     ProfileManager,
@@ -28,10 +21,33 @@ from wspy.database import (
     ProcResult,
 )
 
+from wspy.utils.context import (
+    ExecutionContext,
+    CURRENT_EXECUTION_CONTEXT,
+)
+
+
+from wspy.utils.log import RedLogger, get_logger
+
+
+def extract_version() -> str:
+    """Extract the version of the package."""
+    with suppress(FileNotFoundError, StopIteration):
+        root_dir = Path(__file__).parent.parent
+        with open(root_dir / "pyproject.toml", "r", encoding="utf-8") as f:
+            for line in f.readlines():
+                if line.startswith("version"):
+                    version = line.split("=")[1].strip().strip('"')
+                    return f"{version}-dev (at {root_dir})"
+    return importlib.metadata.version(__package__ or __name__.split(".", maxsplit=1)[0])
+
+
+__version__ = extract_version()
+
+
 __all__ = [
-    "logger",
-    "RedExit",
-    "ExitCode",
+    "RedLogger",
+    "get_logger",
     "ProfileManager",
     "AuthConfig",
     "AuthTokens",
@@ -41,33 +57,6 @@ __all__ = [
     "SyncMetaRepo",
     "Parameter",
     "ProcResult",
+    "ExecutionContext",
+    "CURRENT_EXECUTION_CONTEXT",
 ]
-
-
-class ExecutionContext(IntEnum):
-    """Execution context enumeration for different runtime environments."""
-
-    RED_INTERACTIVE = 0
-    RED_SCHEDULER = 1
-    LOCAL = 2
-
-
-def _current_execution_context() -> ExecutionContext:
-    """Determine the current execution context based on environment variables.
-
-    Returns:
-        ExecutionContext: The detected execution context.
-    """
-    job_key = os.environ.get("WSL_JOB_KEY")
-    job_name = os.environ.get("WSL_JOB_NAME")
-
-    if not job_key or not job_name:
-        return ExecutionContext.LOCAL
-
-    if job_key == "0" and job_name == "Develop":
-        return ExecutionContext.RED_INTERACTIVE
-
-    return ExecutionContext.RED_SCHEDULER
-
-
-CURRENT_EXECUTION_CONTEXT = _current_execution_context()

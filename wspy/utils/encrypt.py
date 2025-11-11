@@ -1,6 +1,5 @@
-from typing import Literal
 from pathlib import Path
-from wspy.utils.logger import logger, RedExit, ExitCode
+from wspy.utils.log import _internal_log
 from abc import ABC, abstractmethod
 from enum import StrEnum
 
@@ -40,10 +39,12 @@ class DPAPIEncrypt(BaseEncryptUtility):
 
         if not self.jre.exists():
             msg = f"Java Runtime Environment not found at {self.jre}"
-            RedExit(ExitCode.FAILURE, msg)
+            _internal_log("ERROR", msg)
+            raise FileNotFoundError(msg)
         if not self.jar.exists():
             msg = f"RED encryption utility not found at {self.jar}"
-            RedExit(ExitCode.FAILURE, msg)
+            _internal_log("ERROR", msg)
+            raise FileNotFoundError(msg)
 
     def _run_encryption_tool(
         self,
@@ -70,7 +71,8 @@ class DPAPIEncrypt(BaseEncryptUtility):
             return subprocess.run(cmd, capture_output=True, text=True, check=True)
         except subprocess.CalledProcessError as e:
             msg = f"Failed to run Java command: {e.stderr}"
-            RedExit(ExitCode.FAILURE, msg)
+            _internal_log("ERROR", msg)
+            raise e
 
     def encrypt(self, data: bytes, encoding: str = "utf-8") -> bytes:
         result = self._run_encryption_tool(

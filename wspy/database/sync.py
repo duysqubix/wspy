@@ -36,7 +36,7 @@ from wspy.database.common import (
     get_env_connstr,
 )
 
-from wspy import logger
+from wspy.utils.log import _internal_log
 
 
 class ProcResult(IntEnum):
@@ -177,9 +177,9 @@ class Parameters:
                 raise ValueError(f"Failed to set parameter {name}")
 
             if result == ProcResult.CREATED:
-                logger.debug(f"Parameter {name} created")
+                _internal_log("TRACE", f"Parameter {name} created")
             if result == ProcResult.UPDATED:
-                logger.debug(f"Parameter {name} updated")
+                _internal_log("TRACE", f"Parameter {name} updated")
 
             self._cache[name] = parameter
 
@@ -250,16 +250,17 @@ class SyncMetaRepo(SyncBaseDB):
         conn_args = {}
         try:
             if is_windows():
-                logger.info("Detected Windows environment")
+                _internal_log("INFO", "Detected Windows environment")
                 conn_args = get_windows_odbc_connstr(odbc_dns, **extra_conn_args)
             else:
-                logger.info("Detected non-Windows environment")
+                _internal_log("INFO", "Detected non-Windows environment")
                 conn_args = get_linux_odbc_connstr(odbc_dns, **extra_conn_args)
             required_conn_args = ["host", "dbname", "uid", "password"]
             missing_args = [arg for arg in required_conn_args if arg not in conn_args or not (conn_args[arg])]
             if missing_args:
-                logger.info(
-                    "Required connection arguments not found in ODBC registry, falling back to environment variables"
+                _internal_log(
+                    "INFO",
+                    "Required connection arguments not found in ODBC registry, falling back to environment variables",
                 )
                 if "host" in missing_args:
                     conn_args["host"] = os.environ.get("PGHOST")
@@ -271,8 +272,8 @@ class SyncMetaRepo(SyncBaseDB):
                     conn_args["password"] = os.environ.get("PGPASSWORD")
 
         except Exception as e:
-            logger.warning(f"Unable to obtain connection arguments from a ODBC registry: {e}")
-            logger.info("Falling back to connection arguments from environment variables")
+            _internal_log("WARNING", f"Unable to obtain connection arguments from a ODBC registry: {e}")
+            _internal_log("INFO", "Falling back to connection arguments from environment variables")
 
         # try environment variables
         # additional connection arguments adhere to postgres environment variable structure

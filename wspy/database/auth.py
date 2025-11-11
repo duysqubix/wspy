@@ -7,7 +7,7 @@ from pathlib import Path
 import datetime
 import json
 
-from wspy import logger
+from wspy.utils.log import _internal_log
 from wspy.utils.encrypt import BaseEncryptUtility
 
 from azure.identity import InteractiveBrowserCredential
@@ -47,7 +47,7 @@ class InteractiveEntraOAuth2:
         try:
             token_cache_file = Path(token_cache_file)
         except Exception as e:
-            logger.error(f"Error converting token cache file to Path: {e}")
+            _internal_log("ERROR", f"Error converting token cache file to Path: {e}")
             raise e
 
         self._scopes = scopes
@@ -57,7 +57,7 @@ class InteractiveEntraOAuth2:
 
     def get_token(self, refresh: bool = False) -> credentials.AccessToken:
         if not self._token_cache_file.exists() or refresh:
-            logger.debug("No token cache file found, running normal workflow")
+            _internal_log("DEBUG", "No token cache file found, running normal workflow")
             token = self._credential.get_token(self._scopes)
             self.app = self._credential._get_app()
 
@@ -80,29 +80,29 @@ class InteractiveEntraOAuth2:
 
             with open(self._token_cache_file, "w") as f:
                 if self._encrypt_cls:
-                    logger.debug("Encrypting token cache")
+                    _internal_log("DEBUG", "Encrypting token cache")
                     data_store["token_cache"] = self._encrypt_cls.encrypt(
                         data_store["token_cache"].encode("utf-8")
                     ).decode("utf-8")
                 f.write(json.dumps(data_store))
 
         else:
-            logger.debug(f"Token cache file found [{self._token_cache_file}], running silent workflow")
+            _internal_log("DEBUG", f"Token cache file found [{self._token_cache_file}], running silent workflow")
             self.token = None
             token_cache = PersistedTokenCache()
             try:
-                logger.debug("Deserializing token cache")
+                _internal_log("DEBUG", "Deserializing token cache")
                 with open(self._token_cache_file, "r") as f:
                     ds = json.load(f)
 
                     token_cache_str = ds["token_cache"]
                     if self._encrypt_cls:
-                        logger.debug("Decrypting token cache")
+                        _internal_log("DEBUG", "Decrypting token cache")
                         token_cache_str = self._encrypt_cls.decrypt(token_cache_str.encode("utf-8")).decode("utf-8")
 
                     token_cache.deserialize(token_cache_str)
             except Exception as e:
-                logger.error(f"Error deserializing token cache: {e}")
+                _internal_log("ERROR", f"Error deserializing token cache: {e}")
                 raise e
             scopes_flattened = self._scopes + " https://ossrdbms-aad.database.windows.net/user_impersonation"
             refresh_key = (
@@ -135,11 +135,11 @@ class InteractiveEntraOAuth2:
                 token=raw_token["access_token"],
                 expires_on=expires_on,
             )
-        logger.info("Token acquired")
+        _internal_log("INFO", "Token acquired")
         expires_utc = datetime.datetime.fromtimestamp(token.expires_on, tz=datetime.timezone.utc).strftime(
             "%Y-%m-%d %H:%M:%S UTC"
         )
-        logger.info(f"Token expires on (UTC): {expires_utc}")
+        _internal_log("INFO", f"Token expires on (UTC): {expires_utc}")
         return token
 
 
