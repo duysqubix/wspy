@@ -1,0 +1,270 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python SDK for WhereScape RED &mdash; wspy 0.1.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=a58bc63e"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="wspy" href="modules.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="#" class="icon icon-home">
+            wspy
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="modules.html">wspy</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="#">wspy</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="#" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Python SDK for WhereScape RED</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/index.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="python-sdk-for-wherescape-red">
+<h1>Python SDK for WhereScape RED<a class="headerlink" href="#python-sdk-for-wherescape-red" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">wspy</span></code> provides a library to aid developers using Wherescape RED. The toolkit focuses on scheduler-friendly logging, secure profile management, and streamlined access to the RED Meta Repository so data engineering jobs can be scripted outside the RED UI.</p>
+<section id="features">
+<h2>Features<a class="headerlink" href="#features" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Scheduler-friendly logging</strong> – Loguru-based JSON output with structured result codes, stdout/stderr interception, and seamless hand-off from the standard <code class="docutils literal notranslate"><span class="pre">logging</span></code> package.</p></li>
+<li><p><strong>Profile management</strong> – Read, edit, and persist RED PostgreSQL profile files, including authentication tokens and script configuration.</p></li>
+<li><p><strong>Meta Repository access</strong> – Connect to the RED Meta Repository via psycopg, cache parameters, and push updates with standardized result codes.</p></li>
+<li><p><strong>Execution context detection</strong> – Identify whether code is running inside the RED client, scheduler, or a local environment and react accordingly.</p></li>
+<li><p><strong>Windows DPAPI encryption</strong> – Wrap RED’s DPAPI helpers so secrets can be encrypted/decrypted on Windows installations.</p></li>
+</ul>
+</section>
+<section id="installation">
+<h2>Installation<a class="headerlink" href="#installation" title="Link to this heading"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Using uv (recommended)</span>
+uv<span class="w"> </span>sync
+
+<span class="c1"># Or using pip</span>
+pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
+</pre></div>
+</div>
+</section>
+<section id="quick-start">
+<h2>Quick Start<a class="headerlink" href="#quick-start" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">wspy</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">get_logger</span><span class="p">,</span>
+    <span class="n">SyncMetaRepo</span><span class="p">,</span>
+    <span class="n">Parameter</span><span class="p">,</span>
+    <span class="n">ProfileManager</span><span class="p">,</span>
+    <span class="n">AuthTokens</span><span class="p">,</span>
+    <span class="n">TokenName</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">()</span>
+<span class="n">logger</span><span class="o">.</span><span class="n">level</span><span class="p">(</span><span class="s2">&quot;INFO&quot;</span><span class="p">)</span>
+<span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Starting RED job&quot;</span><span class="p">)</span>
+
+<span class="n">dsn</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">&quot;WSL_META_DSN&quot;</span><span class="p">]</span>
+
+<span class="k">with</span> <span class="n">SyncMetaRepo</span><span class="p">(</span><span class="n">odbc_dns</span><span class="o">=</span><span class="n">dsn</span><span class="p">)</span> <span class="k">as</span> <span class="n">repo</span><span class="p">:</span>
+    <span class="c1"># Fetch the profile path stored in RED parameters</span>
+    <span class="n">profile_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">repo</span><span class="o">.</span><span class="n">parameters</span><span class="p">[</span><span class="s2">&quot;PROFILE_PATH&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">p_value</span><span class="p">)</span>
+    <span class="n">profile</span> <span class="o">=</span> <span class="n">ProfileManager</span><span class="p">(</span><span class="n">profile_path</span><span class="p">)</span>
+
+    <span class="c1"># Update authentication state</span>
+    <span class="n">tokens</span> <span class="o">=</span> <span class="n">profile</span><span class="o">.</span><span class="n">get_auth_tokens</span><span class="p">(</span><span class="s2">&quot;my_connection&quot;</span><span class="p">)</span>
+    <span class="n">tokens</span><span class="o">.</span><span class="n">update_token</span><span class="p">(</span><span class="n">TokenName</span><span class="o">.</span><span class="n">TOKEN_1</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="s2">&quot;token-value&quot;</span><span class="p">,</span> <span class="n">displayName</span><span class="o">=</span><span class="s2">&quot;Service Principal&quot;</span><span class="p">)</span>
+    <span class="n">profile</span><span class="o">.</span><span class="n">set_auth_tokens</span><span class="p">(</span><span class="s2">&quot;my_connection&quot;</span><span class="p">,</span> <span class="n">tokens</span><span class="p">)</span>
+
+    <span class="c1"># Persist a job status flag back to RED</span>
+    <span class="n">repo</span><span class="o">.</span><span class="n">parameters</span><span class="p">[</span><span class="s2">&quot;JOB_STATUS&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">Parameter</span><span class="p">(</span><span class="n">p_value</span><span class="o">=</span><span class="s2">&quot;Job succeeded&quot;</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;JOB_STATUS&quot;</span><span class="p">)</span>
+
+<span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Job completed&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="core-components">
+<h2>Core Components<a class="headerlink" href="#core-components" title="Link to this heading"></a></h2>
+<section id="logging-wspy-utils-log">
+<h3>Logging (<code class="docutils literal notranslate"><span class="pre">wspy.utils.log</span></code>)<a class="headerlink" href="#logging-wspy-utils-log" title="Link to this heading"></a></h3>
+<p>Call <code class="docutils literal notranslate"><span class="pre">get_logger()</span></code> once to obtain the shared <code class="docutils literal notranslate"><span class="pre">RedLogger</span></code> instance. It serializes Loguru records to RED’s expected JSON schema and honors standard log levels.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_logger</span>
+
+<span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">()</span>
+<span class="n">logger</span><span class="o">.</span><span class="n">level</span><span class="p">(</span><span class="s2">&quot;DEBUG&quot;</span><span class="p">)</span>
+<span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Processing data...&quot;</span><span class="p">)</span>
+<span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;Missing configuration&quot;</span><span class="p">)</span>
+<span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">&quot;Connection failed&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Use <code class="docutils literal notranslate"><span class="pre">RedLogger.redirect_stdout_stderr()</span></code> to capture <code class="docutils literal notranslate"><span class="pre">print</span></code> and warnings when running inside the scheduler.</p>
+</section>
+<section id="profile-management-wspy-utils-profile">
+<h3>Profile Management (<code class="docutils literal notranslate"><span class="pre">wspy.utils.profile</span></code>)<a class="headerlink" href="#profile-management-wspy-utils-profile" title="Link to this heading"></a></h3>
+<p>Profile files are JSON documents shipped with RED. <code class="docutils literal notranslate"><span class="pre">ProfileManager</span></code> exposes helpers to read and mutate connections, authentication settings, and tokens.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProfileManager</span><span class="p">,</span> <span class="n">AuthConfig</span><span class="p">,</span> <span class="n">AuthTokens</span><span class="p">,</span> <span class="n">TokenName</span>
+
+<span class="k">with</span> <span class="n">ProfileManager</span><span class="p">(</span><span class="s2">&quot;connection.profile&quot;</span><span class="p">,</span> <span class="n">format_json</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">profile</span><span class="p">:</span>
+    <span class="n">auth</span> <span class="o">=</span> <span class="n">profile</span><span class="o">.</span><span class="n">get_auth_config</span><span class="p">(</span><span class="s2">&quot;root&quot;</span><span class="p">)</span>
+    <span class="n">auth</span><span class="o">.</span><span class="n">authScriptCommand</span> <span class="o">=</span> <span class="s2">&quot;python auth_script.py&quot;</span>
+    <span class="n">auth</span><span class="o">.</span><span class="n">authExpiresAfterMins</span> <span class="o">=</span> <span class="mi">60</span>
+    <span class="n">profile</span><span class="o">.</span><span class="n">set_auth_config</span><span class="p">(</span><span class="s2">&quot;root&quot;</span><span class="p">,</span> <span class="n">auth</span><span class="p">)</span>
+
+    <span class="n">tokens</span> <span class="o">=</span> <span class="n">profile</span><span class="o">.</span><span class="n">get_auth_tokens</span><span class="p">(</span><span class="s2">&quot;root&quot;</span><span class="p">)</span>
+    <span class="n">tokens</span><span class="o">.</span><span class="n">update_token</span><span class="p">(</span><span class="n">TokenName</span><span class="o">.</span><span class="n">TOKEN_1</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="s2">&quot;token&quot;</span><span class="p">,</span> <span class="n">displayName</span><span class="o">=</span><span class="s2">&quot;Azure Token&quot;</span><span class="p">)</span>
+    <span class="n">profile</span><span class="o">.</span><span class="n">set_auth_tokens</span><span class="p">(</span><span class="s2">&quot;root&quot;</span><span class="p">,</span> <span class="n">tokens</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="meta-repository-utilities-wspy-database-sync">
+<h3>Meta Repository Utilities (<code class="docutils literal notranslate"><span class="pre">wspy.database.sync</span></code>)<a class="headerlink" href="#meta-repository-utilities-wspy-database-sync" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">SyncMetaRepo</span></code> resolves a connection using an ODBC DSN (<code class="docutils literal notranslate"><span class="pre">odbc_dns</span></code>) or PostgreSQL environment variables and exposes a cached parameter interface.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy</span><span class="w"> </span><span class="kn">import</span> <span class="n">SyncMetaRepo</span><span class="p">,</span> <span class="n">Parameter</span><span class="p">,</span> <span class="n">ProcResult</span>
+
+<span class="k">with</span> <span class="n">SyncMetaRepo</span><span class="p">(</span><span class="n">odbc_dns</span><span class="o">=</span><span class="s2">&quot;MY_REPO_DSN&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">repo</span><span class="p">:</span>
+    <span class="n">parameter</span> <span class="o">=</span> <span class="n">repo</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;SOURCE_SCHEMA&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">parameter</span><span class="o">.</span><span class="n">p_value</span><span class="p">)</span>
+
+    <span class="n">result</span> <span class="o">=</span> <span class="n">repo</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">Parameter</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;SOURCE_SCHEMA&quot;</span><span class="p">,</span> <span class="n">p_value</span><span class="o">=</span><span class="s2">&quot;staging&quot;</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">result</span> <span class="o">==</span> <span class="n">ProcResult</span><span class="o">.</span><span class="n">UPDATED</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Parameter updated!&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="windows-encryption-wspy-utils-encrypt">
+<h3>Windows Encryption (<code class="docutils literal notranslate"><span class="pre">wspy.utils.encrypt</span></code>)<a class="headerlink" href="#windows-encryption-wspy-utils-encrypt" title="Link to this heading"></a></h3>
+<p>Wraps RED’s DPAPI routines. Requires running on Windows with a local RED installation.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy</span><span class="w"> </span><span class="kn">import</span> <span class="n">DPAPIEncrypt</span>
+
+<span class="n">encryptor</span> <span class="o">=</span> <span class="n">DPAPIEncrypt</span><span class="p">(</span><span class="n">red_install_dir</span><span class="o">=</span><span class="sa">r</span><span class="s2">&quot;C:\Program Files\WhereScape\RED&quot;</span><span class="p">)</span>
+<span class="n">encrypted</span> <span class="o">=</span> <span class="n">encryptor</span><span class="o">.</span><span class="n">encrypt</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;my_secret&quot;</span><span class="p">)</span>
+<span class="n">decrypted</span> <span class="o">=</span> <span class="n">encryptor</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">encrypted</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="execution-context-detection-wspy-utils-context">
+<h3>Execution Context Detection (<code class="docutils literal notranslate"><span class="pre">wspy.utils.context</span></code>)<a class="headerlink" href="#execution-context-detection-wspy-utils-context" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">ExecutionContext</span></code> flags which environment the code is running in so you can branch between scheduler, interactive RED, or local execution.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExecutionContext</span><span class="p">,</span> <span class="n">CURRENT_EXECUTION_CONTEXT</span><span class="p">,</span> <span class="n">get_logger</span>
+
+<span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">()</span>
+
+<span class="k">if</span> <span class="n">CURRENT_EXECUTION_CONTEXT</span> <span class="o">==</span> <span class="n">ExecutionContext</span><span class="o">.</span><span class="n">RED_INTERACTIVE</span><span class="p">:</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Running inside RED Desktop&quot;</span><span class="p">)</span>
+<span class="k">elif</span> <span class="n">CURRENT_EXECUTION_CONTEXT</span> <span class="o">==</span> <span class="n">ExecutionContext</span><span class="o">.</span><span class="n">RED_SCHEDULER</span><span class="p">:</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Running inside RED Scheduler&quot;</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Running outside RED&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="public-api">
+<h2>Public API<a class="headerlink" href="#public-api" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">wspy</span></code> exposes the following names at the package root:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">get_logger</span></code>, <code class="docutils literal notranslate"><span class="pre">RedLogger</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ProfileManager</span></code>, <code class="docutils literal notranslate"><span class="pre">AuthConfig</span></code>, <code class="docutils literal notranslate"><span class="pre">AuthTokens</span></code>, <code class="docutils literal notranslate"><span class="pre">AuthToken</span></code>, <code class="docutils literal notranslate"><span class="pre">TokenName</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DPAPIEncrypt</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SyncMetaRepo</span></code>, <code class="docutils literal notranslate"><span class="pre">Parameter</span></code>, <code class="docutils literal notranslate"><span class="pre">ProcResult</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ExecutionContext</span></code>, <code class="docutils literal notranslate"><span class="pre">CURRENT_EXECUTION_CONTEXT</span></code></p></li>
+</ul>
+</section>
+<section id="development">
+<h2>Development<a class="headerlink" href="#development" title="Link to this heading"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>sync
+uv<span class="w"> </span>run<span class="w"> </span>ruff<span class="w"> </span>check<span class="w"> </span>.
+uv<span class="w"> </span>run<span class="w"> </span>ruff<span class="w"> </span>format<span class="w"> </span>.
+</pre></div>
+</div>
+<p>Run <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">pytest</span></code> once tests are added to validate changes before submitting patches.</p>
+</section>
+</section>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="modules.html">wspy</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="wspy.html">wspy package</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="modules.html" class="btn btn-neutral float-right" title="wspy" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, Duan Uys.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

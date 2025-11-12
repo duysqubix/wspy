@@ -1,28 +1,67 @@
 """Provide RED-friendly logging helpers for the wspy framework.
 
-This module exposes a Loguru-backed logging pipeline that emits
-JSON-formatted messages for WhereScape RED while remaining compatible
-with the standard `logging` package.
+Summary
+-------
 
-Features:
-    * JSON-formatted output that includes message type and status code.
-    * Dual-stream handling so stdout carries details and stderr carries errors.
-    * Warning and print interception for consistent formatting.
-    * Standardized enumerations for exit codes and result categories.
+``wspy.utils.log`` centralizes JSON logging for WhereScape RED workloads by
+wrapping Loguru with RED-aware defaults and convenience helpers.
 
-Example:
-    Basic usage::
+Description
+-----------
 
-        from wspy.utils.logger import logger
+The module configures a singleton ``RedLogger`` that emits structured JSON
+records to stdout for RED schedulers while mirroring messages to stderr when
+needed. It bridges Python's built-in ``logging`` module, captures warnings and
+``print`` calls, and standardizes exit codes for downstream automation.
 
-        logger.info("Processing started")
-        logger.warning("Low memory detected")
-        logger.error("Connection failed")
+Features
+--------
 
-    Adjusting the log level::
+- JSON-formatted output that carries result categories and status codes.
+- Dual-stream handling so stdout carries detail messages and stderr handles
+  audit failures.
+- Intercepted ``print`` statements, warnings, and ``logging`` calls for
+  consistent formatting.
+- Named enumerations for result types and exit codes to simplify RED
+  automation.
 
-        logger.set_log_level("DEBUG")
-        logger.debug("Detailed debug information")
+Examples
+--------
+
+Basic logging with JSON output:
+
+.. doctest::
+
+    >>> from wspy.utils.log import get_logger
+    >>> logger = get_logger()
+    >>> logger.level("INFO")
+    >>> logger.info("Job started")
+    {"type": "detail", "message": "Job started", "statusCode": "I"}
+
+Capturing ``print`` output inside the scheduler context:
+
+.. doctest::
+   :options: +NORMALIZE_WHITESPACE
+
+    >>> from wspy.utils.log import get_logger
+    >>> logger = get_logger()
+    >>> logger.level("INFO")
+    >>> with logger.redirected():
+    ...     print("Hello from print")
+    {"type": "detail", "message": "Hello from print", "statusCode": "I"}
+
+Forwarding standard ``logging`` calls through Loguru:
+
+.. doctest::
+   :options: +ELLIPSIS, +NORMALIZE_WHITESPACE
+
+    >>> from wspy.utils.log import get_logger
+    >>> import logging
+    >>> logger = get_logger()
+    >>> logger.level("INFO")
+    >>> with logger.redirected():
+    ...     logging.warning("Heads up!")
+    {"type": "audit", "message": "...Heads up!", "statusCode": "W"}
 """
 
 import logging
@@ -57,10 +96,9 @@ _ORIG_STDERR = sys.stderr
 class ResultType(StrEnum):
     """Categorize log messages for RED consumers.
 
-    Attributes:
-        RESULT: Final result messages that embed exit codes.
-        AUDIT: Warning and error messages needed for auditing.
-        DETAIL: Informational and debug messages.
+    - ``RESULT`` – Final result messages that embed exit codes.
+    - ``AUDIT`` – Warning and error messages needed for auditing.
+    - ``DETAIL`` – Informational and debug messages.
     """
 
     RESULT = "result"
@@ -71,11 +109,10 @@ class ResultType(StrEnum):
 class ExitCode(StrEnum):
     """Enumerate standardized exit status codes.
 
-    Attributes:
-        SUCCESS: Successful execution (exit code 0).
-        FAILURE: Execution aborted with an error (exit code 1).
-        WARNING: Non-fatal warning condition.
-        INFO: Informational message with no status impact.
+    - ``SUCCESS`` – Successful execution (exit code ``0``).
+    - ``FAILURE`` – Execution aborted with an error (exit code ``1``).
+    - ``WARNING`` – Non-fatal warning condition.
+    - ``INFO`` – Informational message with no status impact.
     """
 
     SUCCESS = "S"
@@ -85,8 +122,8 @@ class ExitCode(StrEnum):
 
 
 # Global constant for exit message formatting
+#: Template used to format result messages with explicit exit codes.
 EXIT_IDENTIFIER: str = "__result__{err_code}"
-"""str: Template used to format result messages with explicit exit codes."""
 
 
 # Mapping of log levels to result types
@@ -97,7 +134,7 @@ level_to_type = {
     logging.ERROR: ResultType.AUDIT.value,
     logging.CRITICAL: ResultType.AUDIT.value,
 }
-"""dict[int, str]: Map standard logging levels to RED result categories."""
+#: Map standard logging levels to RED result categories.
 
 # Mapping of log levels to exit codes
 level_to_code = {
@@ -107,22 +144,21 @@ level_to_code = {
     logging.ERROR: ExitCode.FAILURE.value,
     logging.CRITICAL: ExitCode.FAILURE.value,
 }
-"""dict[int, str]: Map standard logging levels to RED exit codes."""
+#: Map standard logging levels to RED exit codes.
 
 
 def _serialize(record):
     """Serialize a Loguru record into RED's JSON shape.
 
-    Args:
-        record (dict[str, object]): Loguru record metadata containing the message.
+    :param record: Loguru record metadata containing the message.
+    :type record: dict[str, object]
+    :returns: JSON string containing ``type``, ``message``, and ``statusCode``.
+    :rtype: str
 
-    Returns:
-        str: JSON string containing `type`, `message`, and `statusCode`.
-
-    Note:
-        Result messages embed ``__result__`` followed by an exit code. When
-        present the marker is removed, the exit code is extracted, and the
-        `type` field is forced to ``ResultType.RESULT``.
+    .. note::
+       Result messages embed ``__result__`` followed by an exit code. When
+       present the marker is removed, the exit code is extracted, and the
+       ``type`` field is forced to ``ResultType.RESULT``.
     """
     message = record
 
@@ -151,7 +187,10 @@ def _serialize(record):
 
 
 def _main_red_sink(message):
-    """Emit serialized Loguru messages to stdout."""
+    """Emit serialized Loguru messages to stdout.
+
+    :param message: Loguru message wrapper containing the record data.
+    """
     serialized = _serialize(message.record)
     print(serialized, file=_ORIG_STDOUT, flush=True)
 
@@ -166,8 +205,8 @@ class _InterceptHandler(logging.Handler):
     def emit(self, record):
         """Forward a logging record to Loguru.
 
-        Args:
-            record (logging.LogRecord): Record to forward.
+        :param record: Record to forward.
+        :type record: logging.LogRecord
         """
         try:
             level = _loguru_logger.level(record.levelname).name
@@ -187,23 +226,23 @@ class _StreamToLoguru(io.TextIOBase):
     Wraps stdout or stderr to capture print statements and route them through
     Loguru with a fixed severity.
 
-    Attributes:
-        level (str): Log level used for captured text.
+    :ivar level: Log level used for captured text.
+    :vartype level: str
     """
 
     def __init__(self, level: str):
         """Configure the target log level.
 
-        Args:
-            level (str): Log level (for example ``"INFO"`` or ``"ERROR"``).
+        :param level: Log level (for example ``"INFO"`` or ``"ERROR"``).
+        :type level: str
         """
         self.level = level
 
     def write(self, text):
         """Send text to Loguru.
 
-        Args:
-            text (str): Content to emit. Empty strings are ignored.
+        :param text: Content to emit. Empty strings are ignored.
+        :type text: str
         """
         if not text:
             return
@@ -218,11 +257,10 @@ class _StreamToLoguru(io.TextIOBase):
 def _main_sink_filter(record):
     """Return True when a record meets the active minimum level.
 
-    Args:
-        record (dict[str, object]): Loguru record dictionary.
-
-    Returns:
-        bool: True if the record level is at least the current threshold; otherwise False.
+    :param record: Loguru record dictionary.
+    :type record: dict[str, object]
+    :returns: ``True`` if the record level is at least the current threshold; otherwise ``False``.
+    :rtype: bool
     """
     global _CURRENT_LOG_LEVEL
 
@@ -245,13 +283,12 @@ class RedLogger:
     logging module, captures warnings, and reroutes stdout/stderr so that
     any output conforms to RED expectations.
 
-    Attributes:
-        trace: Emit TRACE-level messages.
-        debug: Emit DEBUG-level messages.
-        info: Emit INFO-level messages.
-        warning: Emit WARNING-level messages.
-        error: Emit ERROR-level messages.
-        critical: Emit CRITICAL-level messages.
+    - ``trace`` emits TRACE-level messages.
+    - ``debug`` emits DEBUG-level messages.
+    - ``info`` emits INFO-level messages.
+    - ``warning`` emits WARNING-level messages.
+    - ``error`` emits ERROR-level messages.
+    - ``critical`` emits CRITICAL-level messages.
     """
 
     def __init__(
@@ -330,12 +367,10 @@ class RedLogger:
     def level(self, level: str) -> None:
         """Raise or lower the minimum severity.
 
-        Args:
-            level (str): Desired log level. Must be one of ``TRACE``, ``DEBUG``,
-                ``INFO``, ``WARNING``, ``ERROR``, or ``CRITICAL``.
-
-        Raises:
-            ValueError: The provided level is not recognized by Loguru.
+        :param level: Desired log level. Must be one of ``TRACE``, ``DEBUG``,
+            ``INFO``, ``WARNING``, ``ERROR``, or ``CRITICAL``.
+        :type level: str
+        :raises ValueError: The provided level is not recognized by Loguru.
         """
         if level not in ("TRACE", "DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"):
             raise ValueError(f"Invalid log level: {level}")
@@ -346,25 +381,26 @@ class RedLogger:
     def set_log_level(self, level: str) -> None:
         """Alias for ``level`` to maintain compatibility.
 
-        Args:
-            level (str): Desired log level. Must be one of ``TRACE``, ``DEBUG``,
-                ``INFO``, ``WARNING``, ``ERROR``, or ``CRITICAL``.
-
-        Raises:
-            ValueError: The provided level is not recognized by Loguru.
+        :param level: Desired log level. Must be one of ``TRACE``, ``DEBUG``,
+            ``INFO``, ``WARNING``, ``ERROR``, or ``CRITICAL``.
+        :type level: str
+        :raises ValueError: The provided level is not recognized by Loguru.
         """
         self.level(level)
 
     def _warn_redirect(self, message, category, filename, lineno, file=None, line=None):
         """Forward Python warnings to the logger.
 
-        Args:
-            message (str): Warning message text.
-            category: Warning category class.
-            filename (str): Path to the module that raised the warning.
-            lineno (int): Line number where the warning originated.
-            file: Optional file object (unused).
-            line: Optional source line (unused).
+        :param message: Warning message text.
+        :type message: str
+        :param category: Warning category class.
+        :type category: type[Warning]
+        :param filename: Path to the module that raised the warning.
+        :type filename: str
+        :param lineno: Line number where the warning originated.
+        :type lineno: int
+        :param file: Optional file object (unused).
+        :param line: Optional source line (unused).
         """
         msg = warnings.formatwarning(message, category, filename, lineno, line)
         self._logger.warning(msg)
@@ -372,8 +408,8 @@ class RedLogger:
     def write(self, buf):
         """Implement a file-like ``write`` for stdout redirection.
 
-        Args:
-            buf (str): Buffered content to log. Empty strings are ignored.
+        :param buf: Buffered content to log. Empty strings are ignored.
+        :type buf: str
         """
         for line in buf.rstrip().splitlines():
             self._logger.log("INFO", line.rstrip())
@@ -429,7 +465,7 @@ if __name__ == "__main__":
 
     try:
         x = 1 / 0
-    except Exception as e:
+    except Exception:
         logger.exception("what?")
 
     tmp_file = Path(tempfile.gettempdir()) / "wspy_log.txt"
