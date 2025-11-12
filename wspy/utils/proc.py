@@ -581,23 +581,26 @@ async def aoutput(*args: str, **kwargs) -> str:
 # ----------------------------------------------------------------------
 
 if __name__ == "__main__":
+    from wspy.utils.log import get_logger
+
+    logger = get_logger()
     # --- synchronous examples ---
     print("\n--- Sync: Success ---")
     res = run("echo", "Hello World")
-    _internal_log("INFO", f"ok={res.ok()}, code={res.returncode}, out={res.stdout.strip()}")
+    logger.info(f"ok={res.ok()}, code={res.returncode}, out={res.stdout.strip()}")
 
     print("\n--- Sync: Failure ---")
     res = run("ls", "/nonexistent", raise_exception=False)
-    _internal_log("INFO", f"ok={res.ok()}, code={res.returncode}, exception={res.exception}")
+    logger.info(f"ok={res.ok()}, code={res.returncode}, exception={res.exception}")
 
     # --- asynchronous examples ---
     async def demo_async():
         print("\n--- Async: Sequential ---")
         r1 = await arun("echo", "Async Hello 1")
-        _internal_log("INFO", f"r1.ok={r1.ok()}, out={r1.stdout.strip()}")
+        logger.info(f"r1.ok={r1.ok()}, out={r1.stdout.strip()}")
 
         r2 = await arun("echo", "Async Hello 2")
-        _internal_log("INFO", f"r2.ok={r2.ok()}, out={r2.stdout.strip()}")
+        logger.info(f"r2.ok={r2.ok()}, out={r2.stdout.strip()}")
 
         print("\n--- Async: Parallel (gather) ---")
         tasks = [
@@ -610,13 +613,12 @@ if __name__ == "__main__":
 
         for idx, res in enumerate(results, 1):
             if isinstance(res, Exception):
-                _internal_log("ERROR", f"Task {idx} threw exception: {res}")
+                logger.error(f"Task {idx} threw exception: {res}")
             else:
                 status = "OK✅" if res.ok() else "FAIL❌"
-                _internal_log(
-                    "INFO",
+                logger.info(
                     f"Task {idx}: {status} | rc={res.returncode} | "
-                    f"exc={res.exception} | stdout={res.stdout.strip() if res.stdout else ''}",
+                    f"exc={res.exception} | stdout={res.stdout.strip() if res.stdout else ''}"
                 )
 
         print("\n--- Async: Mixed sequential + sleep ---")
