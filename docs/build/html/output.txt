@@ -1,0 +1,41 @@
+Results of doctest builder run on 2025-11-12 16:23:51
+=====================================================
+
+Document: wspy.utils
+--------------------
+**********************************************************************
+File "../../wspy/utils/log.py", line ?, in default
+Failed example:
+    logger.info("Job started")
+Expected:
+    {"type": "detail", "message": "Job started", "statusCode": "I"}
+Got nothing
+[31m**********************************************************************[0m
+File "../../wspy/utils/log.py", line ?, in default
+Failed example:
+    with logger.redirected():
+        print("Hello from print")
+Expected:
+    {"type": "detail", "message": "Hello from print", "statusCode": "I"}
+Got nothing
+[31m**********************************************************************[0m
+File "../../wspy/utils/log.py", line ?, in default
+Failed example:
+    with logger.redirected():
+        logging.warning("Heads up!")
+Expected:
+    {"type": "audit", "message": "...Heads up!", "statusCode": "W"}
+Got nothing
+**********************************************************************
+1 item had failures:
+   3 of  37 in default
+37 tests in 1 item.
+34 passed and 3 failed.
+***Test Failed*** 3 failures.
+
+Doctest summary
+===============
+   37 tests
+    3 failures in tests
+    0 failures in setup code
+    0 failures in cleanup code

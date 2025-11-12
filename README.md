@@ -1,16 +1,15 @@
-# wspy - Python SDK for WhereScape RED
+# Python SDK for WhereScape RED
 
-A Python SDK for interacting with WhereScape RED platform, providing utilities for logging, authentication, and profile management.
+`wspy` provides a library to aid developers using WhereScape RED. The toolkit focuses on scheduler-friendly logging, secure profile management, streamlined access to the RED Meta Repository, and process helpers so data engineering jobs can be scripted outside the RED UI.
 
 ## Features
 
-- **RED Platform Integration**: JSON-formatted logging compatible with WhereScape RED
-- **Authentication Management**: Azure Entra ID token refresh and management
-- **Profile Management**: PostgreSQL connection profile handling
-- **Database Utilities**: Sync and manage RED Meta Repository parameters and metadata
-- **Encryption Utility**: Windows DPAPI-based encryption for secure secrets
-- **Execution Context Detection**: Automatic detection of RED interactive vs scheduler environments
-- **Dual Stream Logging**: Separate stdout/stderr handling for different log levels
+- **Scheduler-friendly logging** – Loguru-based JSON output with structured result codes, stdout/stderr interception, and seamless hand-off from the standard `logging` package.
+- **Profile management** – Read, edit, and persist RED PostgreSQL profile files, including authentication tokens and script configuration.
+- **Meta Repository access** – Connect to the RED Meta Repository via psycopg, cache parameters, and push updates with standardized result codes.
+- **Execution context detection** – Identify whether code is running inside the RED client, scheduler, or a local environment and react accordingly.
+- **Windows DPAPI encryption** – Wrap RED’s DPAPI helpers so secrets can be encrypted/decrypted on Windows installations.
+- **Command execution helpers** – Run subprocesses with consistent logging, error handling, and async support using `wspy.utils.proc`.
 
 ## Installation
 
@@ -26,139 +25,146 @@ pip install -e .
 
 ```python
 import os
-from wspy import (  logger,
-                    ProfileManager,
-                    AuthConfig,
-                    AuthTokens,
-                    RedExit,
-                    SyncMetaRepo
-                    Parameter,)
+from pathlib import Path
 
-META_DB_DSN = os.environ['WSL_META_DSN']
+from wspy import get_logger, SyncMetaRepo, Parameter, ProfileManager, AuthTokens, TokenName, ProcResult
 
-# Initialize logging
+logger = get_logger()
+logger.level("INFO")
 logger.info("Starting RED job")
 
-with SyncMetaRepo(odbc_dsn=META_DB_DSN) as repo:
-    # Load a connection profile
-    profile = ProfileManager(repo.parameters["PROFILE_PATH"].p_value)
+dsn = os.environ["WSL_META_DSN"]
 
-    # Get connection details
-    connection = profile.get_connection("root")
+with SyncMetaRepo(odbc_dns=dsn) as repo:
+    # Fetch the profile path stored in RED parameters
+    profile_path = Path(repo.parameters["PROFILE_PATH"].p_value)
 
-    # Set authentication tokens
-    tokens = AuthTokens()
-    tokens.update_token("token_1", "your_token_value", "Display Name")
-    profile.set_auth_tokens("my_connection", tokens)
+    # Update authentication state and persist changes to disk
+    with ProfileManager(profile_path, format_json=True) as profile:
+        tokens = profile.get_auth_tokens("my_connection")
+        tokens.update_token(TokenName.TOKEN_1, value="token-value", displayName="Service Principal")
+        profile.set_auth_tokens("my_connection", tokens)
 
+    # Persist a job status flag back to RED with standardized results
+    result = repo.parameters.set(Parameter(name="JOB_STATUS", p_value="Job succeeded"))
+    if result == ProcResult.UPDATED:
+        logger.info("Job status updated in RED")
 
-    # create or update parameters in Repo
-    repo.parameters["JOB_SUCCES"] = Parameter(p_value="Job Succeeded" p_comment="", p_name="JOB SUCCESS")
-
-    # Log results
-    RedExit(ExitCode.SUCCESS, "Job completed successfully")
+logger.info("Job completed")
 ```
 
 ## Core Components
 
-### Logger (`wspy.utils.logger`)
+### Logging (`wspy.utils.log`)
 
-Provides RED-compatible JSON logging with standardized exit codes:
+Call `get_logger()` once to obtain the shared `RedLogger` instance. It serializes Loguru records to RED’s expected JSON schema, honors standard log levels, and can redirect `print`, warnings, and standard `logging` calls into structured JSON.
 
 ```python
-from wspy import logger, ExitCode, RedExit
+from wspy import get_logger
 
-# Standard logging
+logger = get_logger()
+logger.level("DEBUG")
 logger.info("Processing data...")
 logger.warning("Missing configuration")
 logger.error("Connection failed")
 
-# RED-specific result logging
-RedExit(ExitCode.SUCCESS, "Job completed")
-RedExit(ExitCode.FAILURE, "Job failed")
+with logger.redirected():
+    print("Captured output")
 ```
 
-### Profile Manager (`wspy.utils.profile`)
+Use `RedLogger.redirect_stdout_stderr()` to capture `print` and warnings when running inside the scheduler.
 
-Manages PostgreSQL connection profiles with authentication:
+### Profile Management (`wspy.utils.profile`)
+
+Profile files are JSON documents shipped with RED. `ProfileManager` exposes helpers to read and mutate connections, authentication settings, and tokens.
 
 ```python
-from wspy import ProfileManager, AuthConfig, AuthTokens
+from wspy import ProfileManager, AuthConfig, AuthTokens, TokenName
 
-# Load profile
-profile = ProfileManager("connection.profile")
+with ProfileManager("connection.profile", format_json=True) as profile:
+    auth = profile.get_auth_config("root")
+    auth.authScriptCommand = "python auth_script.py"
+    auth.authExpiresAfterMins = 60
+    profile.set_auth_config("root", auth)
 
-# Get connection metadata
-connection = profile.get_connection("my_db")
-
-# Set authentication
-auth_config = AuthConfig(
-    authScriptCommand="python auth_script.py",
-    authExpiresAfterMins=60
-)
-profile.set_auth_config("my_db", auth_config)
-
-# Update tokens
-tokens = AuthTokens()
-tokens.update_token("token_1", "new_token", "Azure Token")
-profile.set_auth_tokens("my_db", tokens)
+    tokens = profile.get_auth_tokens("root")
+    tokens.update_token(TokenName.TOKEN_1, value="token", displayName="Azure Token")
+    profile.set_auth_tokens("root", tokens)
 ```
 
-### Database Utilities (`wspy.database.sync`)
+### Meta Repository Utilities (`wspy.database.sync`)
 
-Provides classes for interacting with a RED Meta Repository database, including parameter management and raw SQL execution.
+`SyncMetaRepo` resolves a connection using an ODBC DSN (`odbc_dns`) or PostgreSQL environment variables and exposes a cached parameter interface.
 
 ```python
 from wspy import SyncMetaRepo, Parameter, ProcResult
 
-# Connect to the RED Meta Repository (using DSN or environment variables)
-with SyncMetaRepo(odbc_dns="MY_DSN") as repo:
-    # Read a parameter
-    param = repo.parameters["my_param"]
-    print(param.p_value)
+with SyncMetaRepo(odbc_dns="MY_REPO_DSN") as repo:
+    parameter = repo.parameters.get("SOURCE_SCHEMA")
+    print(parameter.p_value)
 
-    # Write a parameter
-    repo.parameters["my_param"] = "new_value"
-
-    # Use ProcResult for standardized results
-    result = repo.parameters.set(Parameter("my_param", "value"))
+    result = repo.parameters.set(Parameter(name="SOURCE_SCHEMA", p_value="staging"))
     if result == ProcResult.UPDATED:
         print("Parameter updated!")
 ```
 
-### Encryption Utility (`wspy.utils.encrypt`)
+### Windows Encryption (`wspy.utils.encrypt`)
 
-Provides DPAPI-based encryption for Windows systems (requires RED installation):
+Wraps RED’s DPAPI routines. Requires running on Windows with a local RED installation.
 
 ```python
 from wspy import DPAPIEncrypt
 
-encryptor = DPAPIEncrypt(red_install_dir=r"C:\\Program Files\\Wherescape\\RED")
+encryptor = DPAPIEncrypt(red_install_dir=r"C:\Program Files\WhereScape\RED")
 encrypted = encryptor.encrypt(b"my_secret")
 decrypted = encryptor.decrypt(encrypted)
 ```
 
-### Execution Context
+### Subprocess Utilities (`wspy.utils.proc`)
 
-Automatically detects RED environment:
+Wraps `subprocess` execution with structured logging and asyncio support.
 
 ```python
-from wspy import ExecutionContext, CURRENT_EXECUTION_CONTEXT
+from wspy.utils.proc import run, aoutput
+
+result = run("echo", "Hello RED", raise_exception=False)
+if result.ok():
+    print(result.stdout.strip())
+
+import asyncio
+
+
+async def fetch_message():
+    return await aoutput("python", "-c", "print('scheduled')")
+
+
+message = asyncio.run(fetch_message())
+print(message)
+```
+
+### Execution Context Detection (`wspy.utils.context`)
+
+`ExecutionContext` flags which environment the code is running in so you can branch between scheduler, interactive RED, or local execution.
+
+```python
+from wspy import ExecutionContext, CURRENT_EXECUTION_CONTEXT, get_logger
+
+logger = get_logger()
 
 if CURRENT_EXECUTION_CONTEXT == ExecutionContext.RED_INTERACTIVE:
-    logger.info("Running in RED interactive mode")
+    logger.info("Running inside RED Desktop")
 elif CURRENT_EXECUTION_CONTEXT == ExecutionContext.RED_SCHEDULER:
-    logger.info("Running in RED scheduler mode")
+    logger.info("Running inside RED Scheduler")
 else:
-    logger.info("Running locally")
+    logger.info("Running outside RED")
 ```
 
 ## Public API
 
-The following are available for import from `wspy`:
+`wspy` exposes the following names at the package root:
 
-- `logger`, `RedExit`, `ExitCode`
-- `ProfileManager`, `AuthConfig`, `AuthTokens`, `TokenName`, `AuthToken`
+- `get_logger`, `RedLogger`
+- `ProfileManager`, `AuthConfig`, `AuthTokens`, `AuthToken`, `TokenName`
 - `DPAPIEncrypt`
 - `SyncMetaRepo`, `Parameter`, `ProcResult`
 - `ExecutionContext`, `CURRENT_EXECUTION_CONTEXT`
@@ -166,6 +172,9 @@ The following are available for import from `wspy`:
 ## Development
 
 ```bash
-# Install dependencies
 uv sync
+uv run ruff check .
+uv run ruff format .
 ```
+
+Run `uv run pytest` once tests are added to validate changes before submitting patches.
