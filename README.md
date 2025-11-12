@@ -1,6 +1,6 @@
 # Python SDK for WhereScape RED
 
-`wspy` provides a library to aid developers using WhereScape RED. The toolkit focuses on scheduler-friendly logging, secure profile management, streamlined access to the RED Meta Repository, and process helpers so data engineering jobs can be scripted outside the RED UI.
+`wspy` provides a library to aid developers using WhereScape RED. The toolkit focuses on scheduler-friendly logging, secure profile management, streamlined access to the RED Meta Repository, and process helpers so developers can have an enjoyable expierence when developing in WhereScape RED.
 
 ## Features
 
