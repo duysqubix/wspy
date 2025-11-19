@@ -1,3 +1,21 @@
+r"""
+.. module:: wspy.database.auth
+   :synopsis: Pluggable authentication helpers for database adapters.
+
+The :mod:`wspy.database.auth` package is an intentionally **arbitrary** home for
+every authentication style WSPy needs to speak to RED Meta Repositories. Each
+helper encapsulates a distinct strategy—browser-based OAuth, client secrets,
+native tokens, or anything else—so call sites can share a uniform import path.
+The implementation shipped today focuses on Azure Entra interactive flows, but
+new helpers can be added beside it without refactoring existing consumers.
+
+.. autosummary::
+   :nosignatures:
+
+   PersistedTokenCache
+   InteractiveEntraOAuth2
+"""
+
 ############################################################################################################
 import msal
 import lzma
@@ -15,7 +33,16 @@ from azure.core import credentials
 
 
 class PersistedTokenCache(msal.SerializableTokenCache):
+    """Serializable token cache that compresses and encodes persisted state."""
+
     def _compress_and_encode(self, state: str) -> bytes:
+        """Compress and base64 encode the serialized cache state.
+
+        :param state: Raw JSON payload returned by
+            :class:`msal.SerializableTokenCache`.
+        :return: Base64 text containing the compressed cache.
+        :rtype: bytes
+        """
         state_bytes = state.encode("utf-8")
         state_bytes = lzma.compress(state_bytes)
         compressed_bytes = state_bytes
@@ -23,27 +50,56 @@ class PersistedTokenCache(msal.SerializableTokenCache):
         return encoded_bytes
 
     def _decode_and_decompress(self, encoded_bytes: bytes) -> str:
+        """Decode and decompress a base64-encoded cache record.
+
+        :param encoded_bytes: Base64 payload produced by
+            :meth:`_compress_and_encode`.
+        :return: Original JSON cache string.
+        :rtype: str
+        """
         compressed_bytes = base64.b64decode(encoded_bytes)
         compressed_bytes = lzma.decompress(compressed_bytes)
         decompressed_bytes = compressed_bytes
         return decompressed_bytes.decode("utf-8")
 
     def serialize(self) -> str:
+        """Return a compressed JSON representation of the cache state.
+
+        :return: Compressed JSON text suitable for persistence.
+        :rtype: str
+        """
         return self._compress_and_encode(super().serialize()).decode("utf-8")
         # return super().serialize()
 
     def deserialize(self, state: str) -> None:
+        """Restore cache state from a compressed JSON payload.
+
+        :param state: Compressed JSON produced by :meth:`serialize`.
+        """
         super().deserialize(self._decode_and_decompress(state))
         # super().deserialize(state)
 
 
 class InteractiveEntraOAuth2:
+    """Manage Entra ID OAuth2 tokens backed by a persisted MSAL cache."""
+
     def __init__(
         self,
         scopes: str,
         token_cache_file: Path = (Path(tempfile.gettempdir()) / ".ws-entra-token-cache.bin"),
         encrypt_cls: type[BaseEncryptUtility] | None = None,
     ):
+        """Initialize the authentication helper.
+
+        :param scopes: Space-delimited scopes requested from Entra ID.
+        :param token_cache_file: Location of the serialized MSAL cache on disk.
+        :param encrypt_cls: Optional
+            :class:`~wspy.utils.encrypt.BaseEncryptUtility` implementation used
+            to encrypt the cache prior to persistence.
+        :type encrypt_cls: type[BaseEncryptUtility] | None
+        :raises Exception: Propagated when the cache file path cannot be
+            resolved.
+        """
         try:
             token_cache_file = Path(token_cache_file)
         except Exception as e:
@@ -56,6 +112,18 @@ class InteractiveEntraOAuth2:
         self._encrypt_cls = encrypt_cls
 
     def get_token(self, refresh: bool = False) -> credentials.AccessToken:
+        """Return an access token using persisted or interactive MSAL flows.
+
+        :param refresh: Forces an interactive browser login when ``True`` even
+            if a token cache already exists on disk.
+        :type refresh: bool
+        :return: Valid access token paired with its expiration timestamp in
+            epoch seconds.
+        :rtype: azure.core.credentials.AccessToken
+        :raises ValueError: If no accounts exist within the MSAL cache.
+        :raises Exception: Re-raised for serialization, deserialization, or file
+            IO errors encountered while handling the token cache.
+        """
         if not self._token_cache_file.exists() or refresh:
             _internal_log("DEBUG", "No token cache file found, running normal workflow")
             token = self._credential.get_token(self._scopes)

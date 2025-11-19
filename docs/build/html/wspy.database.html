@@ -89,16 +89,54 @@
 <section id="submodules">
 <h2>Submodules<a class="headerlink" href="#submodules" title="Link to this heading"></a></h2>
 </section>
-<section id="module-wspy.database.auth">
-<span id="wspy-database-auth-module"></span><h2>wspy.database.auth module<a class="headerlink" href="#module-wspy.database.auth" title="Link to this heading"></a></h2>
+<section id="module-0">
+<span id="wspy-database-auth-module"></span><h2>wspy.database.auth module<a class="headerlink" href="#module-0" title="Link to this heading"></a></h2>
+<p id="module-wspy.database.auth">The <a class="reference internal" href="#module-0" title="wspy.database.auth"><code class="xref py py-mod docutils literal notranslate"><span class="pre">wspy.database.auth</span></code></a> package is an intentionally <strong>arbitrary</strong> home for
+every authentication style WSPy needs to speak to RED Meta Repositories. Each
+helper encapsulates a distinct strategy—browser-based OAuth, client secrets,
+native tokens, or anything else—so call sites can share a uniform import path.
+The implementation shipped today focuses on Azure Entra interactive flows, but
+new helpers can be added beside it without refactoring existing consumers.</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#wspy.database.auth.PersistedTokenCache" title="wspy.database.auth.PersistedTokenCache"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PersistedTokenCache</span></code></a></p></td>
+<td><p>Serializable token cache that compresses and encodes persisted state.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#wspy.database.auth.InteractiveEntraOAuth2" title="wspy.database.auth.InteractiveEntraOAuth2"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InteractiveEntraOAuth2</span></code></a></p></td>
+<td><p>Manage Entra ID OAuth2 tokens backed by a persisted MSAL cache.</p></td>
+</tr>
+</tbody>
+</table>
 <dl class="py class">
 <dt class="sig sig-object py" id="wspy.database.auth.InteractiveEntraOAuth2">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">wspy.database.auth.</span></span><span class="sig-name descname"><span class="pre">InteractiveEntraOAuth2</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scopes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">token_cache_file</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Path</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">PosixPath('/tmp/.ws-entra-token-cache.bin')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encrypt_cls</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">type</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="wspy.utils.html#wspy.utils.encrypt.BaseEncryptUtility" title="wspy.utils.encrypt.BaseEncryptUtility"><span class="pre">BaseEncryptUtility</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wspy.database.auth.InteractiveEntraOAuth2" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Manage Entra ID OAuth2 tokens backed by a persisted MSAL cache.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="wspy.database.auth.InteractiveEntraOAuth2.get_token">
 <span class="sig-name descname"><span class="pre">get_token</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">refresh</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">AccessToken</span></span></span><a class="headerlink" href="#wspy.database.auth.InteractiveEntraOAuth2.get_token" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Return an access token using persisted or interactive MSAL flows.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>refresh</strong> (<em>bool</em>) – Forces an interactive browser login when <code class="docutils literal notranslate"><span class="pre">True</span></code> even
+if a token cache already exists on disk.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Valid access token paired with its expiration timestamp in
+epoch seconds.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>azure.core.credentials.AccessToken</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>ValueError</strong> – If no accounts exist within the MSAL cache.</p></li>
+<li><p><strong>Exception</strong> – Re-raised for serialization, deserialization, or file
+IO errors encountered while handling the token cache.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
 
 </dd></dl>
 
@@ -106,16 +144,30 @@
 <dt class="sig sig-object py" id="wspy.database.auth.PersistedTokenCache">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">wspy.database.auth.</span></span><span class="sig-name descname"><span class="pre">PersistedTokenCache</span></span><a class="headerlink" href="#wspy.database.auth.PersistedTokenCache" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">SerializableTokenCache</span></code></p>
+<p>Serializable token cache that compresses and encodes persisted state.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="wspy.database.auth.PersistedTokenCache.deserialize">
 <span class="sig-name descname"><span class="pre">deserialize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#wspy.database.auth.PersistedTokenCache.deserialize" title="Link to this definition"></a></dt>
-<dd><p>Deserialize the cache from a state previously obtained by serialize()</p>
+<dd><p>Restore cache state from a compressed JSON payload.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>state</strong> – Compressed JSON produced by <a class="reference internal" href="#wspy.database.auth.PersistedTokenCache.serialize" title="wspy.database.auth.PersistedTokenCache.serialize"><code class="xref py py-meth docutils literal notranslate"><span class="pre">serialize()</span></code></a>.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="wspy.database.auth.PersistedTokenCache.serialize">
 <span class="sig-name descname"><span class="pre">serialize</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#wspy.database.auth.PersistedTokenCache.serialize" title="Link to this definition"></a></dt>
-<dd><p>Serialize the current cache state into a string.</p>
+<dd><p>Return a compressed JSON representation of the cache state.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Compressed JSON text suitable for persistence.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>str</p>
+</dd>
+</dl>
 </dd></dl>
 
 </dd></dl>
