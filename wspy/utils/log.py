@@ -425,8 +425,16 @@ _logger: RedLogger | None = None
 def _internal_log(level: str, message: str, *args, **kwargs) -> None:
     global _logger
 
-    if "message" in kwargs:
-        del kwargs["message"]
+    if not _logger:
+        from loguru import logger
+
+        logger.log(level, message, *args, **kwargs)
+        return
+
+    if level.lower() == "exception":
+        _logger._logger.bind(channel="internal").exception(message, *args, **kwargs)
+        return
+
     level = _loguru_logger.level(level).no
     _logger._logger.bind(channel="internal").log(level, message, *args, **kwargs)
 

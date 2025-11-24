@@ -356,6 +356,79 @@ get_env_connstr: Get connection parameters from environment variables.</p>
 </dd></dl>
 
 </section>
+<section id="module-wspy.database.parameters">
+<span id="wspy-database-parameters-module"></span><h2>wspy.database.parameters module<a class="headerlink" href="#module-wspy.database.parameters" title="Link to this heading"></a></h2>
+<p>Parameter utilities for interacting with RED Meta Repository state.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="wspy.database.parameters.Parameter">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">wspy.database.parameters.</span></span><span class="sig-name descname"><span class="pre">Parameter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p_value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p_comment</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wspy.database.parameters.Parameter" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Representation of a RED parameter record.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="wspy.database.parameters.Parameter.name">
+<span class="sig-name descname"><span class="pre">name</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#wspy.database.parameters.Parameter.name" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="wspy.database.parameters.Parameter.p_comment">
+<span class="sig-name descname"><span class="pre">p_comment</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#wspy.database.parameters.Parameter.p_comment" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="wspy.database.parameters.Parameter.p_value">
+<span class="sig-name descname"><span class="pre">p_value</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#wspy.database.parameters.Parameter.p_value" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="wspy.database.parameters.Parameters">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">wspy.database.parameters.</span></span><span class="sig-name descname"><span class="pre">Parameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">db_conn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Connection</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wspy.database.parameters.Parameters" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Handles reading and writing parameters from/to the database.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.database.parameters.Parameters.get">
+<span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">var_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="#wspy.database.parameters.Parameter" title="wspy.database.parameters.Parameter"><span class="pre">Parameter</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">refresh</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#wspy.database.parameters.Parameter" title="wspy.database.parameters.Parameter"><span class="pre">Parameter</span></a></span></span><a class="headerlink" href="#wspy.database.parameters.Parameters.get" title="Link to this definition"></a></dt>
+<dd><p>Retrieve a parameter, optionally refreshing the cache.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.database.parameters.Parameters.set">
+<span class="sig-name descname"><span class="pre">set</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#wspy.database.parameters.Parameter" title="wspy.database.parameters.Parameter"><span class="pre">Parameter</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#wspy.database.parameters.ProcResult" title="wspy.database.parameters.ProcResult"><span class="pre">ProcResult</span></a></span></span><a class="headerlink" href="#wspy.database.parameters.Parameters.set" title="Link to this definition"></a></dt>
+<dd><p>Write a parameter value and cache the updated record.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="wspy.database.parameters.ProcResult">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">wspy.database.parameters.</span></span><span class="sig-name descname"><span class="pre">ProcResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wspy.database.parameters.ProcResult" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">IntEnum</span></code></p>
+<p>Enumeration capturing the return codes from RED procedures.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="wspy.database.parameters.ProcResult.CREATED">
+<span class="sig-name descname"><span class="pre">CREATED</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></em><a class="headerlink" href="#wspy.database.parameters.ProcResult.CREATED" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="wspy.database.parameters.ProcResult.ERROR">
+<span class="sig-name descname"><span class="pre">ERROR</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">-3</span></em><a class="headerlink" href="#wspy.database.parameters.ProcResult.ERROR" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="wspy.database.parameters.ProcResult.UPDATED">
+<span class="sig-name descname"><span class="pre">UPDATED</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></em><a class="headerlink" href="#wspy.database.parameters.ProcResult.UPDATED" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.database.parameters.ProcResult.from_int">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">from_int</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#wspy.database.parameters.ProcResult" title="wspy.database.parameters.ProcResult"><span class="pre">ProcResult</span></a></span></span><a class="headerlink" href="#wspy.database.parameters.ProcResult.from_int" title="Link to this definition"></a></dt>
+<dd><p>Convert a raw integer into a <code class="docutils literal notranslate"><span class="pre">ProcResult</span></code> enum value.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
 <section id="module-wspy.database.sync">
 <span id="wspy-database-sync-module"></span><h2>wspy.database.sync module<a class="headerlink" href="#module-wspy.database.sync" title="Link to this heading"></a></h2>
 <p>Database utilities for parameter and metadata management.</p>
@@ -770,7 +843,7 @@ in a set of clean, Pythonic abstractions.</p>
 <dd class="field-odd"><p>The Parameters handler.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="#wspy.database.sync.Parameters" title="wspy.database.sync.Parameters">Parameters</a></p>
+<dd class="field-even"><p><a class="reference internal" href="#wspy.database.parameters.Parameters" title="wspy.database.parameters.Parameters">Parameters</a></p>
 </dd>
 </dl>
 </dd></dl>

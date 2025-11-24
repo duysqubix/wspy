@@ -10,7 +10,15 @@ make-commitmsg:
 push: 
   git push origin {{branch}}
 
-sphinx-live:
+
+sphinx-docs:
   uv run sphinx-apidoc -f -o docs/source wspy
-  # uv run sphinx-autobuild -b doctest docs/source docs/build/html --watch wspy --open-browser
+
+
+sphinx-live: sphinx-docs
   uv run sphinx-autobuild  docs/source docs/build/html --watch wspy --open-browser
+
+dev-shell:
+  #!/usr/bin/env bash
+  docker build -t wspy-dev -f Dockerfile.dev.shell . && \
+  docker run --rm -it wspy-dev

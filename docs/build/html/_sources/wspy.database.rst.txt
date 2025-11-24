@@ -20,6 +20,14 @@ wspy.database.common module
    :show-inheritance:
    :undoc-members:
 
+wspy.database.parameters module
+-------------------------------
+
+.. automodule:: wspy.database.parameters
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
 wspy.database.sync module
 -------------------------
 

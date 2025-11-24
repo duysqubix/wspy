@@ -1,0 +1,13 @@
+FROM python:3.12-slim-trixie
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
+WORKDIR /workdir
+
+COPY . /wspy
+
+RUN uv init && \
+    uv add /wspy ipython &&\
+    uv sync
+
+ENTRYPOINT ["uv"]
+CMD ["run", "ipython"]
