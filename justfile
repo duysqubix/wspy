@@ -8,7 +8,7 @@ make-commitmsg:
   git commit -F /tmp/.commitmsg
 
 push: 
-  git push origin {{branch}}
+  git push origin {{branch}} --tags
 
 
 sphinx-docs:

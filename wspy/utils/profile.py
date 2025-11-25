@@ -1,39 +1,35 @@
 #!/usr/bin/env python3
-"""Profile management utilities for PostgreSQL connection configurations.
+"""Module for managing WhereScape RED profiles.
 
-This module provides classes and utilities for managing PostgreSQL connection
-profiles that contain connection metadata, authentication configurations, and
-access tokens. It supports loading, modifying, and saving profile files in JSON
-format with proper authentication token management.
+The module encapsulates serialization helpers and a high-level profile manager
+for the JSON structures produced by WhereScape RED.  It ensures that profile
+files can be loaded, mutated, and written back with a consistent schema so that
+authentication tokens, connection-level overrides, and DSN information stay in
+sync.
 
-The module includes:
-    - TokenName: Enumeration for token identifiers
-    - AuthToken: Data class for individual authentication tokens
-    - AuthTokens: Container for multiple authentication tokens
-    - AuthConfig: Configuration for authentication settings
-    - ProfileManager: Main class for profile file operations
+The main building blocks are:
 
-Example:
+* :class:`TokenName` – canonical token identifiers.
+* :class:`AuthToken` / :class:`AuthTokens` – token payload containers.
+* :class:`AuthConfig` – execution metadata for authentication scripts.
+* :class:`ProfileManager` – context manager that performs safe file IO.
 
-```python
-    from wspy.utils.profile import ProfileManager, TokenName, AuthConfig, AuthTokens
+Typical usage keeps mutations scoped to the context manager:
 
-    with ProfileManager("profile.json") as pm:
-        # Update authentication tokens
-        tokens = pm.get_auth_tokens("connection_name")
-        tokens.update_token(TokenName.TOKEN_1, "new_token_value", "Token Display Name")
-        pm.set_auth_tokens("connection_name", tokens)
+.. doctest::
 
-        # Update authentication configuration
-        config = pm.get_auth_config("connection_name")
-        config.authScriptCommand = "echo 'authentication script'"
-        config.authExpiresAfterMins = 60
-        pm.set_auth_config("connection_name", config)
-```
+    >>> from pathlib import Path
+    >>> from tempfile import TemporaryDirectory
+    >>> from wspy.utils.profile import ProfileManager, TokenName
+    >>> with TemporaryDirectory() as tmp_dir:
+    ...     profile_path = Path(tmp_dir) / "profile.json"
+    ...     ProfileManager.empty(profile_path, format_json=True)
+    ...     with ProfileManager(profile_path, dry_run=True, format_json=True) as manager:
+    ...         manager.root.auth_tokens.update_token(TokenName.TOKEN_1, "token", "Primary token")
+    ...         manager.root.auth_config.auth_script_command = "echo authenticated"
 """
 
 import copy
-from functools import cached_property
 from typing import Any, Generator, Self
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -44,15 +40,20 @@ from wspy.utils.log import _internal_log
 
 
 class TokenName(StrEnum):
-    """Enumeration for authentication token identifiers.
+    """Canonical authentication token identifiers.
 
-    Provides standardized names for accessing different token slots
-    in the authentication configuration.
+    The enum exposes stable keys used throughout WhereScape profile files, so
+    downstream code does not need to hard-code string literals.
 
-    Attributes:
-        TOKEN_1: First token slot identifier.
-        TOKEN_2: Second token slot identifier.
-        TOKEN_3: Third token slot identifier.
+    :cvar str TOKEN_1: First token slot identifier.
+    :cvar str TOKEN_2: Second token slot identifier.
+    :cvar str TOKEN_3: Third token slot identifier.
+
+    .. doctest::
+
+        >>> from wspy.utils.profile import TokenName
+        >>> TokenName.TOKEN_1.value
+        'token_1'
     """
 
     TOKEN_1 = "token_1"
@@ -65,33 +66,38 @@ MAX_AUTH_TOKEN_COUNT = len(TokenName)
 
 @dataclass
 class AuthToken:
-    """Represents an authentication token with its display name.
+    """Encapsulates a single authentication token.
 
-    This data class encapsulates a single authentication token along with
-    a human-readable display name for identification purposes.
+    :ivar str value: Opaque token string stored in the profile.
+    :ivar str displayName: Friendly label that helps operators identify tokens.
 
-    Attributes:
-        value: The token value string.
-        displayName: Human-readable name for the token.
+    .. doctest::
+
+        >>> from wspy.utils.profile import AuthToken
+        >>> token = AuthToken(value="secret", displayName="Primary client secret")
+        >>> token.to_dict()["value"]
+        'secret'
     """
 
     value: str = ""
     displayName: str = ""
 
     def to_dict(self) -> dict[str, Any]:
-        """Convert the AuthToken to a JSON-serializable dictionary.
+        """Return a JSON-serializable representation.
 
-        Returns:
-            Dictionary containing the token value and display name.
+        :return: Mapping with ``value`` and ``displayName`` keys.
+        :rtype: dict[str, Any]
         """
         return {"value": self.value, "displayName": self.displayName}
 
     @classmethod
     def skeleton(cls) -> Self:
+        """Return an empty token ready for incremental population."""
         return cls(value="", displayName="")
 
     @classmethod
     def from_json(cls, d: dict) -> Self:
+        """Hydrate a token from a dictionary produced by :meth:`to_dict`."""
         return cls(
             value=d.get("value", ""),
             displayName=d.get("displayName", ""),
@@ -108,22 +114,24 @@ class AuthToken:
 
 
 class AuthTokens:
-    """Container for multiple authentication tokens.
+    """Manage the set of optional authentication tokens.
 
-    This data class manages up to three authentication tokens, providing
-    methods to update individual tokens and convert the entire container
-    to/from JSON format.
+    The container normalizes token names to :class:`TokenName` instances and
+    guarantees that all slots always exist, even if they are empty.
 
-    Attributes:
-        token_1: First authentication token.
-        token_2: Second authentication token.
-        token_3: Third authentication token.
+    .. doctest::
+
+        >>> from wspy.utils.profile import AuthTokens, TokenName
+        >>> tokens = AuthTokens()
+        >>> _ = tokens.update_token(TokenName.TOKEN_1, "abc", "Primary token")
+        >>> tokens.to_dict()["token_1"]["displayName"]
+        'Primary token'
     """
 
     def __init__(self, **tokens: dict[str, AuthToken]):
         """
-        Initialize AuthTokens with optional named AuthToken arguments.
-        Each kwarg name should be a TokenName: 'token_1', 'token_2', or 'token_3'.
+        :param tokens: Keyword arguments mapping token slot names to
+            :class:`AuthToken` instances, e.g. ``token_1=AuthToken(...)``.
         """
         self._token_map = {}
 
@@ -142,41 +150,33 @@ class AuthTokens:
             self._token_map[token_name] = auth_token_obj
 
     def items(self) -> Generator[tuple[str, AuthToken], None, None]:
-        """Yield (TokenName, AuthToken) pairs for all tokens."""
+        """Yield ``(TokenName, AuthToken)`` pairs for all slots."""
         for token_name, auth_token_obj in self._token_map.items():
             yield (token_name, auth_token_obj)
 
     def update_token(self, token_name: TokenName, value: str, displayName: str) -> Self:
-        """Update a specific token with new values.
+        """Replace a specific token.
 
-        Args:
-            token_name: Name of the token attribute to update (e.g., 'token_1').
-            value: New token value.
-            displayName: New display name for the token.
-
-        Returns:
-            Self for method chaining.
+        :param TokenName token_name: Slot identifier to update.
+        :param str value: New token payload.
+        :param str displayName: Friendly label for the UI.
+        :return: Self to support fluent chaining.
+        :rtype: AuthTokens
         """
         self._token_map[token_name] = AuthToken(value=value, displayName=displayName)
         return self
 
     def to_dict(self) -> dict[str, Any]:
-        """Convert all tokens to a JSON-serializable dictionary.
-
-        Returns:
-            Dictionary containing all token data.
-        """
+        """Serialize all tokens using profile field names."""
         return {k.value: v.to_dict() for k, v in self._token_map.items()}
 
     @classmethod
     def from_json(cls, config: dict[str, Any]) -> Self:
-        """Create AuthTokens instance from JSON configuration.
+        """Create tokens from a profile fragment.
 
-        Args:
-            config: Dictionary containing token configuration data.
-
-        Returns:
-            New AuthTokens instance populated from the configuration.
+        :param dict[str, Any] config: Mapping produced by :meth:`to_dict`.
+        :return: Container with hydrated :class:`AuthToken` instances.
+        :rtype: AuthTokens
         """
 
         auth_tokens = cls()
@@ -191,30 +191,30 @@ class AuthTokens:
 
     @classmethod
     def skeleton(cls) -> "AuthTokens":
+        """Return a container with three empty token slots."""
         return cls()
 
 
 @dataclass
 class AuthConfig:
-    """Configuration for authentication settings.
+    """Execution metadata for WhereScape authentication scripts.
 
-    This data class holds authentication-related configuration including
-    script commands and token expiration settings.
+    :ivar str auth_script_command: Command or script invoked to refresh tokens.
+    :ivar int auth_expires_after_mins: Cache duration before the script must run again.
 
-    Attributes:
-        authScriptCommand: Command to execute for authentication.
-        authExpiresAfterMins: Token expiration time in minutes.
+    .. doctest::
+
+        >>> from wspy.utils.profile import AuthConfig
+        >>> config = AuthConfig(auth_script_command="python auth.py", auth_expires_after_mins=15)
+        >>> config.to_dict()["authExpiresAfterMins"]
+        15
     """
 
     auth_script_command: str = ""
     auth_expires_after_mins: int = 0
 
     def to_dict(self) -> dict[str, Any]:
-        """Convert the AuthConfig to a JSON-serializable dictionary.
-
-        Returns:
-            Dictionary containing authentication configuration.
-        """
+        """Serialize the configuration using profile field names."""
         return {
             "authScriptCommand": self.auth_script_command,
             "authExpiresAfterMins": self.auth_expires_after_mins,
@@ -222,14 +222,7 @@ class AuthConfig:
 
     @classmethod
     def from_json(cls, config: dict[str, Any]) -> Self:
-        """Create AuthConfig instance from JSON configuration.
-
-        Args:
-            config: Dictionary containing authentication configuration data.
-
-        Returns:
-            New AuthConfig instance populated from the configuration.
-        """
+        """Hydrate configuration from a profile fragment."""
         return cls(
             auth_script_command=config.get("authScriptCommand", ""),
             auth_expires_after_mins=config.get("authExpiresAfterMins", 0),
@@ -237,6 +230,7 @@ class AuthConfig:
 
     @classmethod
     def skeleton(cls) -> "AuthConfig":
+        """Return a config object with empty defaults."""
         return cls(auth_script_command="", auth_expires_after_mins=0)
 
     def __eq__(self, other: Self) -> bool:
@@ -251,6 +245,30 @@ class AuthConfig:
 
 @dataclass
 class Connection:
+    """Representation of a WhereScape connection entry.
+
+    :ivar str connection_name: Label displayed inside WhereScape.
+    :ivar str connection_string: ODBC/ADO connection string.
+    :ivar str password: Credential persisted in the profile.
+    :ivar str user_id: Login identifier.
+    :ivar AuthTokens auth_tokens: Token overrides scoped to this connection.
+    :ivar AuthConfig auth_config: Execution metadata scoped to this connection.
+
+    .. doctest::
+
+        >>> from wspy.utils.profile import Connection, AuthConfig, AuthTokens
+        >>> connection = Connection(
+        ...     connection_name="analytics",
+        ...     connection_string="DSN=meta",
+        ...     password="secret",
+        ...     user_id="etl",
+        ...     auth_tokens=AuthTokens.skeleton(),
+        ...     auth_config=AuthConfig.skeleton(),
+        ... )
+        >>> connection.to_dict()["connectionName"]
+        'analytics'
+    """
+
     connection_name: str
     connection_string: str
     password: str
@@ -260,6 +278,7 @@ class Connection:
 
     @classmethod
     def from_json(cls, d: dict) -> Self:
+        """Create a :class:`Connection` from a JSON fragment."""
         auth_config = AuthConfig.from_json(d["authConfig"])
         auth_tokens = AuthTokens.from_json(d["authTokens"])
 
@@ -273,6 +292,7 @@ class Connection:
         )
 
     def to_dict(self) -> dict:
+        """Serialize the connection in the exact layout expected by RED."""
         return {
             "authConfig": self.auth_config.to_dict(),
             "authTokens": self.auth_tokens.to_dict(),
@@ -296,21 +316,80 @@ ConnectionKey = str
 
 
 class ConnectionList(list):
+    """List-like container that also permits O(1) name lookups.
+
+    .. doctest::
+
+        >>> from wspy.utils.profile import ConnectionList, Connection, AuthConfig, AuthTokens
+        >>> connections = ConnectionList()
+        >>> key = connections.append(
+        ...     Connection(
+        ...         connection_name="warehouse",
+        ...         connection_string="DSN=meta",
+        ...         password="secret",
+        ...         user_id="etl",
+        ...         auth_tokens=AuthTokens.skeleton(),
+        ...         auth_config=AuthConfig.skeleton(),
+        ...     )
+        ... )
+        >>> key
+        'warehouse'
+        >>> connections.get("warehouse").user_id
+        'etl'
+    """
+
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self._connection_map = {}
 
     def append(self, connection: Connection) -> ConnectionKey:
+        """
+        Append and index a :class:`Connection` by name.
+
+        :param Connection connection: Connection to store.
+        :return: The string key used for the lookup map.
+        :rtype: ConnectionKey
+        """
         super().append(connection)
         self._connection_map[connection.connection_name] = connection
         return ConnectionKey(connection.connection_name)
 
     def get(self, connection_name: ConnectionKey) -> Connection:
+        """
+        Return a connection by its name.
+
+        :param ConnectionKey connection_name: Friendly name used in the profile.
+        :raises KeyError: When the connection does not exist.
+        """
         return self._connection_map[connection_name]
 
 
 @dataclass
 class Config:
+    """Top-level profile payload parsed from disk.
+
+    :ivar AuthConfig auth_config: Default authentication configuration
+        applied when a connection does not override it.
+    :ivar AuthTokens auth_tokens: Default authentication tokens.
+    :ivar ConnectionList connections: Child connections contained in the profile.
+    :ivar str red_connection_method: How RED connects to the meta repository.
+    :ivar str red_connection_string: Connection string used by the scheduler.
+    :ivar str red_database: Database name.
+    :ivar str red_dsn: DSN leveraged by RED.
+    :ivar str red_dsn_architecture: CPU architecture for the DSN.
+    :ivar str red_server: Server host name.
+    :ivar str red_server_port: Port number for ``red_server``.
+    :ivar str red_user_id: Username for the RED repository.
+    :ivar str red_user_pwd: Password for :attr:`red_user_id`.
+
+    .. doctest::
+
+        >>> from wspy.utils.profile import Config
+        >>> config = Config.skeleton()
+        >>> isinstance(config.connections, list)
+        True
+    """
+
     auth_config: AuthConfig = field(default_factory=AuthConfig.skeleton)
     auth_tokens: AuthTokens = field(default_factory=AuthTokens.skeleton)
     connections: ConnectionList = field(default_factory=ConnectionList)
@@ -326,6 +405,7 @@ class Config:
 
     @classmethod
     def from_json(cls, d: dict) -> Self:
+        """Create a :class:`Config` from a JSON document."""
         connection_list = ConnectionList()
         for c in d.get("connections", []):
             connection_list.append(Connection.from_json(c))
@@ -346,6 +426,7 @@ class Config:
         )
 
     def to_dict(self) -> dict:
+        """Serialize the configuration tree back to primitive types."""
         return {
             "authConfig": self.auth_config.to_dict(),
             "authTokens": self.auth_tokens.to_dict(),
@@ -363,6 +444,7 @@ class Config:
 
     @classmethod
     def skeleton(cls) -> Self:
+        """Return a configuration pre-populated with empty defaults."""
         return cls(
             auth_config=AuthConfig.skeleton(),
             auth_tokens=AuthTokens.skeleton(),
@@ -380,30 +462,31 @@ class Config:
 
 
 class ProfileManager:
-    """Manages PostgreSQL connection profile files.
+    """Context manager for safely editing WhereScape profile files.
 
-    This class handles loading, modifying, and saving PostgreSQL connection
-    profiles that contain connection metadata and authentication information.
-    It provides a context manager interface for safe file operations and
-    supports both dry-run and formatted JSON output modes.
+    The manager deserializes :class:`Config`, exposes it through :attr:`root`,
+    and flushes modifications back to disk on exit unless ``dry_run`` is set.
+    It also tracks the original payload so failures revert the file contents.
 
-    The ProfileManager can work with both root-level profiles and nested
-    connection configurations, automatically handling the different structures.
+    .. doctest::
 
-    Attributes:
-        profile_path: Path to the profile JSON file.
-        profile: The loaded profile data as a dictionary.
-        dry_run: Whether to perform operations without saving to file.
-        format_json: Whether to format JSON output with indentation.
+        >>> from pathlib import Path
+        >>> from tempfile import TemporaryDirectory
+        >>> from wspy.utils.profile import ProfileManager, TokenName
+        >>> with TemporaryDirectory() as tmp_dir:
+        ...     profile_path = Path(tmp_dir) / "profile.json"
+        ...     ProfileManager.empty(profile_path)
+        ...     with ProfileManager(profile_path, dry_run=True, format_json=True) as manager:
+        ...         manager.root.auth_tokens.update_token(TokenName.TOKEN_3, "xyz", "Automation token")
     """
 
     def __init__(self, profile_path: str, dry_run=False, format_json=False, sort_keys=False):
-        """Initialize the profile manager.
+        """Initialize the manager and load the profile.
 
-        Args:
-            profile_path: Path to the profile JSON file to load.
-            dry_run: If True, operations will not write to the file.
-            format_json: If True, JSON output will be formatted with indentation.
+        :param str profile_path: Path to the JSON profile.
+        :param bool dry_run: When ``True`` never writes to disk and instead logs the payload.
+        :param bool format_json: When ``True`` pretty prints JSON output.
+        :param bool sort_keys: When ``True`` sorts JSON keys for deterministic diffs.
         """
         self.profile_path = profile_path
 
@@ -419,34 +502,24 @@ class ProfileManager:
         self._sort_keys = sort_keys
 
     def refresh(self):
+        """Reload the profile from disk, discarding in-memory changes."""
         with open(self.profile_path, "r") as f:
             self.profile: Config = Config.from_json(json.load(f))
         self.profile_original = copy.deepcopy(self.profile)
 
     def __enter__(self):
-        """Enter the context manager.
-
-        Returns:
-            Self for use in context manager.
-        """
         return self
 
     def __exit__(self, exc_type, exc_value, traceback):
-        """Exit the context manager and flush changes.
-
-        Args:
-            exc_type: Exception type if an exception occurred.
-            exc_value: Exception value if an exception occurred.
-            traceback: Traceback if an exception occurred.
-        """
         self.flush()
 
     @classmethod
     def empty(self, profile_path: str, format_json=False):
-        """Create an empty profile file.
+        """
+        Create a blank profile file on disk.
 
-        Args:
-            profile_path: Path to the profile JSON file to create.
+        :param str profile_path: Destination path for the new profile.
+        :param bool format_json: Whether to pretty print the JSON skeleton.
         """
         skeleton = Config.skeleton().to_dict()
         with open(profile_path, "w") as f:
@@ -455,14 +528,14 @@ class ProfileManager:
 
     @property
     def root(self) -> Config:
+        """Expose the mutable :class:`Config` tree."""
         return self.profile
 
     def flush(self):
-        """Write the profile to the file or display it.
+        """
+        Write the profile to disk or log it when ``dry_run`` is set.
 
-        Args:
-            dry_run: If True, only display the profile without writing to file.
-            indent: JSON indentation level for pretty printing.
+        :raises OSError: When writing to disk fails even after rollback.
         """
         indent = 4 if self.format_json else None
         if self.dry_run:
