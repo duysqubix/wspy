@@ -160,26 +160,29 @@ def _serialize(record):
        present the marker is removed, the exit code is extracted, and the
        ``type`` field is forced to ``ResultType.RESULT``.
     """
-    message = record
 
-    msg = message["message"]
+    if record["extra"].get("disable_format", False):
+        # return a normal serialized record that loguru defaults with
+        return f"{record['time']}| {record['level'].name}| {record['module']}.{record['name']}.{record['function']}[{record['line']}]: {record['message']}"
 
-    if message.get("name"):
-        msg = f"{message['name']}: {msg}"
+    msg = record["message"]
 
-    if message.get("exception"):
-        excep_msg = stackprinter.format(message["exception"])
+    if record.get("name"):
+        msg = f"{record['name']}: {msg}"
+
+    if record.get("exception"):
+        excep_msg = stackprinter.format(record["exception"])
         msg = f"{excep_msg}\n{msg}"
 
     data = {
-        "type": level_to_type.get(message["level"].no, ResultType.DETAIL.value),
+        "type": level_to_type.get(record["level"].no, ResultType.DETAIL.value),
         "message": msg,
-        "statusCode": level_to_code.get(message["level"].no, ExitCode.INFO.value),
+        "statusCode": level_to_code.get(record["level"].no, ExitCode.INFO.value),
     }
 
-    if "__result__" in message:
-        orig_msg = message.split("__result__")[0]
-        data["statusCode"] = message.split("__result__")[1]
+    if "__result__" in record:
+        orig_msg = record.split("__result__")[0]
+        data["statusCode"] = record.split("__result__")[1]
         data["message"] = orig_msg
         data["type"] = ResultType.RESULT.value
 
@@ -269,13 +272,6 @@ def _main_sink_filter(record):
     return level_check and (not internal_check)
 
 
-def _internal_sink_filter(record):
-    global _CURRENT_LOG_LEVEL
-    level_check = record["level"].no >= _CURRENT_LOG_LEVEL
-    internal_check = record["extra"].get("channel") == "internal"
-    return level_check and internal_check
-
-
 class RedLogger:
     """Provide a RED-compatible logging facade.
 
@@ -295,17 +291,16 @@ class RedLogger:
         self,
         redirect_all_output: bool = False,
         include_exceptions: bool = True,
+        disable_format: bool = False,
     ):
         """Initialize the Loguru pipeline."""
         self._handlers = {}
 
         self._logger = _loguru_logger
-        self._logger.remove()
-        main_handler_id = self._logger.add(_main_red_sink, level="TRACE", filter=_main_sink_filter)
-        self._handlers["main"] = main_handler_id
+        self._logger.configure(extra={"disable_format": disable_format})
 
-        internal_handler_id = self._logger.add(_ORIG_STDOUT, level="TRACE", filter=_internal_sink_filter)
-        self._handlers["internal"] = internal_handler_id
+        self._logger.remove()
+        self._handlers["main"] = self._logger.add(_main_red_sink, level="TRACE", filter=_main_sink_filter)
 
         self.trace = self._logger.trace
         self.debug = self._logger.debug
@@ -336,6 +331,12 @@ class RedLogger:
         handler_id = self._logger.add(log_file, *args, **kwargs)
 
         self._handlers[str(log_file)] = handler_id
+
+    def disable_format(self):
+        self._logger.configure(extra={"disable_format": True})
+
+    def enable_format(self):
+        self._logger.configure(extra={"disable_format": False})
 
     @property
     def is_redirected(self) -> bool:
@@ -424,19 +425,7 @@ _logger: RedLogger | None = None
 
 def _internal_log(level: str, message: str, *args, **kwargs) -> None:
     global _logger
-
-    if not _logger:
-        from loguru import logger
-
-        logger.log(level, message, *args, **kwargs)
-        return
-
-    if level.lower() == "exception":
-        _logger._logger.bind(channel="internal").exception(message, *args, **kwargs)
-        return
-
-    level = _loguru_logger.level(level).no
-    _logger._logger.bind(channel="internal").log(level, message, *args, **kwargs)
+    _logger._logger.log(level, message, *args, **kwargs)
 
 
 def get_logger() -> RedLogger:
@@ -484,18 +473,20 @@ if __name__ == "__main__":
     logger.error("error")
     logger.critical("critical")
 
-    with open(tmp_file, "r") as f:
-        print(f.read())
+    # with open(tmp_file, "r") as f:
+    #     print(f.read())
     tmp_file.unlink()
 
-    # test internal logging stuff
-
-    _internal_log("TRACE", "internal trace message")
-    _internal_log("DEBUG", "internal debug message")
-    _internal_log("INFO", "internal info message")
-    _internal_log("WARNING", "internal warning message")
-    _internal_log("ERROR", "internal error message")
-    _internal_log("CRITICAL", "internal critical message")
-
-    # logger.rreturn(ExitCode.SUCCESS, "done")
-    # RedExit(ExitCode.SUCCESS, "done")
+    ## now try logging and disabling formatting
+    logger.disable_format()
+    logger.debug("debug")
+    logger.info("info")
+    logger.warning("warning")
+    logger.error("error")
+    logger.critical("critical")
+    logger.enable_format()
+    logger.debug("debug")
+    logger.info("info")
+    logger.warning("warning")
+    logger.error("error")
+    logger.critical("critical")
