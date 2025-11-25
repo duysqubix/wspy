@@ -69,7 +69,7 @@ def get_windows_odbc_connstr(dsn: str, **additional_args):
     try:
         key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, rf"SOFTWARE\ODBC\ODBC.INI\{dsn}", 0, winreg.KEY_READ)
     except FileNotFoundError:
-        _internal_log("INFO", "ODBC connection registry not found for Current User")
+        _internal_log("INFO", f"ODBC connection registry not found for Current User: {dsn}")
         try:
             key = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, rf"SOFTWARE\ODBC\ODBC.INI\{dsn}", 0, winreg.KEY_READ)
         except FileNotFoundError:

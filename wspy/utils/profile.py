@@ -253,8 +253,6 @@ class AuthConfig:
 class Connection:
     connection_name: str
     connection_string: str
-    database_type: str
-    dsn: str
     password: str
     user_id: str
     auth_tokens: dict[TokenName, AuthToken] = field(default_factory=dict)
@@ -268,8 +266,6 @@ class Connection:
         return cls(
             connection_name=d["connectionName"],
             connection_string=d["connectionString"],
-            database_type=d["databaseType"],
-            dsn=d["dsn"],
             password=d["password"],
             user_id=d["userId"],
             auth_config=auth_config,
@@ -282,8 +278,6 @@ class Connection:
             "authTokens": self.auth_tokens.to_dict(),
             "connectionName": self.connection_name,
             "connectionString": self.connection_string,
-            "databaseType": self.database_type,
-            "dsn": self.dsn,
             "password": self.password,
             "userId": self.user_id,
         }
