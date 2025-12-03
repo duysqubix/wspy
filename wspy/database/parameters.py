@@ -1,4 +1,16 @@
-"""Parameter utilities for interacting with RED Meta Repository state."""
+"""Utilities for reading/writing RED Meta Repository parameters.
+
+Examples
+--------
+
+Working with :class:`ProcResult`:
+
+.. doctest::
+
+    >>> from wspy.database.parameters import ProcResult
+    >>> ProcResult.from_int(1) is ProcResult.UPDATED
+    True
+"""
 
 from __future__ import annotations
 
@@ -20,7 +32,23 @@ class ProcResult(IntEnum):
 
     @classmethod
     def from_int(cls, value: int) -> "ProcResult":
-        """Convert a raw integer into a ``ProcResult`` enum value."""
+        """Convert a raw integer into a ``ProcResult`` enum value.
+
+        Parameters
+        ----------
+        value : int
+            Integer returned by RED procedures.
+
+        Returns
+        -------
+        ProcResult
+            Matching enumeration member.
+
+        Raises
+        ------
+        ValueError
+            If the integer is not a recognized status code.
+        """
         try:
             return cls(value)
         except ValueError as exc:  # pragma: no cover - defensive guard
@@ -29,7 +57,26 @@ class ProcResult(IntEnum):
 
 @dataclass
 class Parameter:
-    """Representation of a RED parameter record."""
+    """Representation of a RED parameter record.
+
+    Parameters
+    ----------
+    p_value : str
+        Stored parameter value.
+    p_comment : str | None, optional
+        Optional human-readable comment.
+    name : str | None, optional
+        Name of the parameter when known.
+
+    Examples
+    --------
+
+    .. doctest::
+
+        >>> from wspy.database.parameters import Parameter
+        >>> Parameter("42", name="my_param").p_value
+        '42'
+    """
 
     p_value: str
     p_comment: Optional[str] = None
@@ -37,7 +84,13 @@ class Parameter:
 
 
 class Parameters:
-    """Handles reading and writing parameters from/to the database."""
+    """Handles reading and writing parameters from/to the database.
+
+    Parameters
+    ----------
+    db_conn : psycopg.Connection
+        Live psycopg connection to the RED Meta Repository database.
+    """
 
     __base_read_query__ = "select p_value, p_comment from red.wsparameterread('{var_name}');"
     __base_write_query__ = (
@@ -45,12 +98,18 @@ class Parameters:
     )
 
     def __init__(self, db_conn: psycopg.Connection):
-        """Initialize the parameter helper with a live database connection."""
+        """Initialize the parameter helper with a live database connection.
+
+        Parameters
+        ----------
+        db_conn : psycopg.Connection
+            Active psycopg connection used for all parameter operations.
+        """
         self.db_conn = db_conn
         self._cache: dict[str, Parameter] = {}
 
     def __getitem__(self, var_name: str | Parameter) -> Parameter:
-        """Retrieve a parameter from the backing store."""
+        """Retrieve a parameter from the backing store (``self[var_name]``)."""
         return self.get(var_name)
 
     def __setitem__(self, var_name: str, value: str | Parameter) -> None:
@@ -65,7 +124,25 @@ class Parameters:
         del self._cache[var_name]
 
     def get(self, var_name: str | Parameter, refresh: bool = False) -> Parameter:
-        """Retrieve a parameter, optionally refreshing the cache."""
+        """Retrieve a parameter, optionally refreshing the cache.
+
+        Parameters
+        ----------
+        var_name : str | Parameter
+            Name of the parameter or an existing :class:`Parameter` instance.
+        refresh : bool, optional
+            When ``True``, bypass the in-memory cache and hit the database.
+
+        Returns
+        -------
+        Parameter
+            Parameter record containing ``p_value`` and ``p_comment``.
+
+        Raises
+        ------
+        ValueError
+            If ``var_name`` is missing or the record does not exist.
+        """
         if isinstance(var_name, Parameter):
             var_name = var_name.name
 
@@ -87,7 +164,23 @@ class Parameters:
         return result
 
     def set(self, parameter: Parameter) -> ProcResult:
-        """Write a parameter value and cache the updated record."""
+        """Write a parameter value and cache the updated record.
+
+        Parameters
+        ----------
+        parameter : Parameter
+            Parameter instance whose ``name`` identifies the record to write.
+
+        Returns
+        -------
+        ProcResult
+            Result code returned by the `red.wsparameterwrite` procedure.
+
+        Raises
+        ------
+        ValueError
+            If the parameter name is absent or RED reports an error.
+        """
         name = parameter.name
         if name is None:
             raise ValueError("Parameter name is required")

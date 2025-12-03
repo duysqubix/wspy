@@ -1,14 +1,23 @@
-"""
-Database connection utilities for ODBC and environment-based connections.
+"""Cross-platform helpers for discovering RED database connection settings.
 
-This module provides functions to retrieve database connection parameters from Windows registry, Linux ODBC ini files, and environment variables.
+Overview
+--------
 
-Functions:
-    is_windows: Check if the current OS is Windows.
-    is_linux: Check if the current OS is Linux.
-    get_windows_odbc_connstr: Get ODBC connection parameters from Windows registry.
-    get_linux_odbc_connstr: Get ODBC connection parameters from a Linux ODBC ini file.
-    get_env_connstr: Get connection parameters from environment variables.
+The :mod:`wspy.database.common` module abstracts WhereScape RED connection
+discovery. It can read DSN entries from the Windows registry, parse Linux
+``odbc.ini`` files, or fall back to libpq-style environment variables. PGPASS
+management helpers round out the utilities.
+
+Examples
+--------
+
+Checking platform helpers:
+
+.. doctest::
+
+    >>> from wspy.database.common import is_windows
+    >>> isinstance(is_windows(), bool)
+    True
 """
 
 import os
@@ -23,21 +32,13 @@ from wspy.utils.log import _internal_log
 winreg = None
 
 
-def is_windows():
-    """Check if the current operating system is Windows.
-
-    Returns:
-        bool: True if running on Windows, False otherwise.
-    """
+def is_windows() -> bool:
+    """Return ``True`` when running on Windows."""
     return os.name == "nt"
 
 
-def is_linux():
-    """Check if the current operating system is Linux (not Windows).
-
-    Returns:
-        bool: True if running on Linux, False otherwise.
-    """
+def is_linux() -> bool:
+    """Return ``True`` when running on Linux or other non-Windows OSes."""
     return not is_windows()
 
 
@@ -48,20 +49,30 @@ if is_windows():
         raise ImportError("winreg is not available")
 
 
-def get_windows_odbc_connstr(dsn: str, **additional_args):
+def get_windows_odbc_connstr(dsn: str, **additional_args) -> dict[str, str]:
     """Retrieve ODBC connection parameters from the Windows registry.
 
-    Args:
-        dsn (str): The Data Source Name to look up in the registry.
-        **additional_args: Additional registry value names to retrieve.
+    Parameters
+    ----------
+    dsn : str
+        Data Source Name to look up in the registry.
+    **additional_args
+        Additional registry value names to retrieve (for example,
+        ``{"sslrootcert": "sslrootcert"}``).
 
-    Returns:
-        dict: Dictionary of connection parameters.
+    Returns
+    -------
+    dict[str, str]
+        Connection parameters keyed by ``host``, ``port``, ``dbname``, etc.
 
-    Raises:
-        ValueError: If called on a non-Windows system.
-        FileNotFoundError: If the DSN is not found in the registry.
-        Exception: For other registry access errors.
+    Raises
+    ------
+    ValueError
+        If called on a non-Windows system.
+    FileNotFoundError
+        If the DSN is not found in either HKCU or HKLM.
+    Exception
+        Propagated for other registry access errors.
     """
     if not is_windows():
         raise ValueError("get_windows_odbc_connstr is only available on Windows")
@@ -100,21 +111,31 @@ def get_windows_odbc_connstr(dsn: str, **additional_args):
     return {k: v[0] for k, v in all_args.items()}
 
 
-def get_linux_odbc_connstr(dsn: str, odbc_path: str = "/etc/odbc.ini", **additional_args):
+def get_linux_odbc_connstr(dsn: str, odbc_path: str = "/etc/odbc.ini", **additional_args) -> dict[str, str]:
     """Retrieve ODBC connection parameters from a Linux ODBC ini file.
 
-    Args:
-        dsn (str): The Data Source Name to look up in the ini file.
-        odbc_path (str, optional): Path to the ODBC ini file. Defaults to '/etc/odbc.ini'.
-        **additional_args: Additional ini keys to retrieve.
+    Parameters
+    ----------
+    dsn : str
+        Data Source Name to look up in the ini file.
+    odbc_path : str, optional
+        Path to the ODBC ini file. Defaults to ``/etc/odbc.ini``.
+    **additional_args
+        Additional ini keys to retrieve.
 
-    Returns:
-        dict: Dictionary of connection parameters.
+    Returns
+    -------
+    dict[str, str]
+        Dictionary of connection parameters.
 
-    Raises:
-        FileNotFoundError: If the ini file does not exist.
-        ValueError: If the DSN is not found in the ini file.
-        Exception: For other config parsing errors.
+    Raises
+    ------
+    FileNotFoundError
+        If the ini file does not exist.
+    ValueError
+        If the DSN is not found in the ini file.
+    Exception
+        Propagated for other config parsing errors.
     """
     odbc_path = Path(odbc_path)
 
@@ -153,7 +174,22 @@ def get_linux_odbc_connstr(dsn: str, odbc_path: str = "/etc/odbc.ini", **additio
         raise e
 
 
-def get_odbc_connstr(dsn: str, **additional_args):
+def get_odbc_connstr(dsn: str, **additional_args) -> dict[str, str]:
+    """Return DSN-driven connection arguments for the current platform.
+
+    Parameters
+    ----------
+    dsn : str
+        Name of the DSN entry.
+    **additional_args
+        Additional key/value pairs to hydrate from the underlying registry or
+        config file.
+
+    Returns
+    -------
+    dict[str, str]
+        Connection dictionary compatible with :func:`psycopg.connect`.
+    """
     if is_windows():
         return get_windows_odbc_connstr(dsn, **additional_args)
     else:
@@ -163,14 +199,48 @@ def get_odbc_connstr(dsn: str, **additional_args):
 def get_env_connstr(**additional_args) -> dict[str, str]:
     """Retrieve database connection parameters from environment variables.
 
-    Args:
-        **additional_args: Additional environment variable names to retrieve.
+    Parameters
+    ----------
+    **additional_args
+        Additional environment variable names to retrieve (keyed by desired
+        return dictionary keys).
 
-    Returns:
-        dict: Dictionary of connection parameters.
+    Returns
+    -------
+    dict[str, str]
+        Dictionary of connection parameters with keys such as ``host``,
+        ``dbname``, and ``uid``.
 
-    Raises:
-        ValueError: If any required environment variable is not set.
+    Raises
+    ------
+    ValueError
+        If any required environment variable is not set.
+
+    Examples
+    --------
+
+    .. doctest::
+       :options: +NORMALIZE_WHITESPACE
+
+        >>> import os
+        >>> from wspy.database.common import get_env_connstr
+        >>> saved = {k: os.environ.get(k) for k in ("PGHOST", "PGPORT", "PGDATABASE", "PGUSER", "PGPASSWORD", "PGSSLMODE")}
+        >>> os.environ.update({
+        ...     "PGHOST": "localhost",
+        ...     "PGPORT": "5432",
+        ...     "PGDATABASE": "red",
+        ...     "PGUSER": "admin",
+        ...     "PGPASSWORD": "secret",
+        ...     "PGSSLMODE": "prefer",
+        ... })
+        >>> conn = get_env_connstr()
+        >>> conn["host"], conn["uid"]
+        ('localhost', 'admin')
+        >>> for key, value in saved.items():
+        ...     if value is None:
+        ...         os.environ.pop(key, None)
+        ...     else:
+        ...         os.environ[key] = value
     """
     additional_args = {k: os.getenv(k) for k in additional_args}
 
@@ -205,6 +275,32 @@ def get_env_connstr(**additional_args) -> dict[str, str]:
 
 @dataclass
 class PGFileEntry:
+    """Representation of a `.pgpass` entry with automatic escaping.
+
+    Parameters
+    ----------
+    hostname : str
+        Hostname or ``*`` wildcard.
+    port : str
+        Port number (string form).
+    database : str
+        Database name filter.
+    username : str
+        Database username.
+    password : str
+        Password stored in the entry.
+
+    Examples
+    --------
+
+    .. doctest::
+
+        >>> from wspy.database.common import PGFileEntry
+        >>> entry = PGFileEntry("host", "5432", "db", "user", "pa:ss")
+        >>> entry.password  # colon is escaped
+        'pa\\:ss'
+    """
+
     hostname: str
     port: str
     database: str
@@ -212,16 +308,19 @@ class PGFileEntry:
     password: str
 
     def _clean_str(self, s: str) -> str:
+        """Escape reserved characters according to `.pgpass` rules."""
         s = str(s).replace("\\\\", "\\").replace("\\:", ":")
         return s.replace("\\", "\\\\").replace(":", "\\:")
 
     def __post_init__(self):
+        """Normalize values after dataclass initialization."""
         self.hostname = self._clean_str(self.hostname)
         self.database = self._clean_str(self.database)
         self.username = self._clean_str(self.username)
         self.password = self._clean_str(self.password)
 
     def __eq__(self, other: object) -> bool:
+        """Return ``True`` if host+port+database match another entry."""
         if not isinstance(other, PGFileEntry):
             raise ValueError(f"Cannot compare PGFileEntry with {type(other)}")
 
@@ -229,7 +328,29 @@ class PGFileEntry:
 
 
 class PGFileManager:
+    """Context manager that reads, updates, and writes `.pgpass` entries.
+
+    Examples
+    --------
+
+    .. doctest::
+
+        >>> import tempfile
+        >>> from pathlib import Path
+        >>> from wspy.database.common import PGFileEntry, PGFileManager
+        >>> tmp = Path(tempfile.gettempdir()) / "pgpass_doctest"
+        >>> tmp.unlink(missing_ok=True)
+        >>> entry = PGFileEntry("localhost", "5432", "*", "user", "topsecret")
+        >>> with PGFileManager(tmp) as mgr:
+        ...     mgr.upsert(entry)
+        ...     compiled = mgr.compile()
+        >>> "localhost:5432:*:user:topsecret" in compiled
+        True
+        >>> tmp.unlink()
+    """
+
     def __init__(self, pgfile_path: str | Path | None = None):
+        """Create a manager bound to ``pgpass`` or ``pgpass.conf``."""
         if not pgfile_path:
             if os.name == "nt":
                 pgfile_path = Path(os.environ["APPDATA"]) / "postgresql" / "pgpass.conf"
@@ -244,6 +365,7 @@ class PGFileManager:
         self.entries: list[PGFileEntry] = []
 
     def __enter__(self):
+        """Load entries when entering the context manager."""
         if not self.pgfile_path.exists():
             self.pgfile_path.parent.mkdir(parents=True, exist_ok=True)
             self.pgfile_path.touch()
@@ -252,9 +374,11 @@ class PGFileManager:
         return self
 
     def __exit__(self, exc_type, exc_value, traceback):
+        """Write any changes when exiting the context manager."""
         self.flush()
 
     def read(self) -> list[PGFileEntry]:
+        """Parse the backing file into :class:`PGFileEntry` records."""
         with open(self.pgfile_path, "r") as f:
             for line in f:
                 if line.startswith("#") or not line.strip():
@@ -268,6 +392,7 @@ class PGFileManager:
         return self.entries
 
     def compile(self) -> str:
+        """Render entries in `.pgpass` format separated by newlines."""
         return "\n".join(
             [
                 f"{entry.hostname}:{entry.port}:{entry.database}:{entry.username}:{entry.password}"
@@ -276,6 +401,7 @@ class PGFileManager:
         )
 
     def upsert(self, entry: PGFileEntry):
+        """Insert or replace an entry matching the same host/port/database."""
         if not self.entries:
             self.entries.append(entry)
             return
@@ -288,10 +414,12 @@ class PGFileManager:
         self.entries.append(entry)
 
     def remove(self, entry: PGFileEntry):
+        """Remove an entry if it matches host/port/database of ``entry``."""
         for existing_entry in self.entries:
             if entry == existing_entry:
                 self.entries.remove(existing_entry)
 
     def flush(self):
+        """Write the current entry list to disk."""
         with open(self.pgfile_path, "w") as f:
             f.write(self.compile())

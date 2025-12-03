@@ -1,24 +1,23 @@
-"""
-Database utilities for parameter and metadata management.
+"""Database utilities for parameter and metadata management.
 
-This module defines interaction with a Red Meta Repository database for
-reading, writing, and synchronizing parameters and metadata. It wraps the
-complexity of connection management, parameter caching, and raw SQL execution
-in a set of clean, Pythonic abstractions.
+Overview
+--------
 
-Authentication Order (How We Find Your Database):
-    1. DSN Entry (We Look for a Shortcut):
-        - On Windows: We first check for a DSN (Data Source Name) in your ODBC registry—if you've set up a named connection, we'll use it.
-        - On Linux: We search your ODBC configuration files for a matching DSN entry.
-    2. Environment Variables (We Fall Back to the Classics):
-        - If no DSN is found or it fails, we fall back to PostgreSQL environment variables.
-        - The following environment variables are required to establish a connection:
-            - PGHOST: Database host (where your database lives)
-            - PGDATABASE: Database name (what you want to talk to)
-            - PGUSER: Database user (who you are)
-            - PGPASSWORD: Database password (your secret handshake)
-        - Any other PostgreSQL libpq environment variables are also supported for advanced configuration.
+The :mod:`wspy.database.sync` module orchestrates connections to the RED Meta
+Repository, handles parameter CRUD operations, and runs ad-hoc queries. It
+searches for DSN definitions first (registry or ``odbc.ini``), then falls back
+to libpq environment variables such as ``PGHOST`` and ``PGUSER``.
 
+Examples
+--------
+
+Working with :class:`ProcResult`:
+
+.. doctest::
+
+    >>> from wspy.database.sync import ProcResult
+    >>> ProcResult.from_int(2) is ProcResult.CREATED
+    True
 """
 
 import psycopg
@@ -40,13 +39,7 @@ from wspy.utils.log import _internal_log
 
 
 class ProcResult(IntEnum):
-    """Enumeration for procedure results.
-
-    Attributes:
-        UPDATED (int): Indicates an update occurred.
-        CREATED (int): Indicates a creation occurred.
-        ERROR (int): Indicates an error occurred.
-    """
+    """Enumeration for procedure results returned by RED stored procs."""
 
     UPDATED = 1
     CREATED = 2
@@ -54,13 +47,22 @@ class ProcResult(IntEnum):
 
     @classmethod
     def from_int(cls, value: int) -> "ProcResult":
-        """Converts an integer to a ProcResult enum value.
+        """Convert an integer to a ``ProcResult`` enum value.
 
-        Args:
-            value (int): Integer value to convert.
+        Parameters
+        ----------
+        value : int
+            Integer value returned from RED procedures.
 
-        Returns:
-            ProcResult: Corresponding enum value.
+        Returns
+        -------
+        ProcResult
+            Corresponding enum value.
+
+        Raises
+        ------
+        ValueError
+            If ``value`` is not a recognized status code.
         """
         if value == cls.UPDATED:
             return cls.UPDATED
@@ -68,17 +70,12 @@ class ProcResult(IntEnum):
             return cls.CREATED
         if value == cls.ERROR:
             return cls.ERROR
+        raise ValueError(f"Unknown ProcResult value: {value}")
 
 
 @dataclasses.dataclass
 class Parameter:
-    """Represents a parameter with value, comment, and name.
-
-    Attributes:
-        p_value (str): The value of the parameter.
-        p_comment (Optional[str]): Optional comment for the parameter.
-        name (Optional[str]): Name of the parameter.
-    """
+    """Represent a parameter with value, comment, and name."""
 
     p_value: str
     p_comment: Optional[str] = None
@@ -94,41 +91,44 @@ class Parameters:
     )
 
     def __init__(self, db_conn: psycopg.Connection):
-        """Initializes Parameters with a database connection.
-
-        Args:
-            db_conn (psycopg.Connection): The database connection.
-        """
+        """Initialize with a database connection."""
         self.db_conn = db_conn
         self._cache: dict[str, Parameter] = {}
 
     def __getitem__(self, var_name: str | Parameter) -> Parameter:
-        """Retrieves a parameter from the database or cache."""
+        """Retrieve a parameter from the database or cache."""
         return self.get(var_name)
 
     def __setitem__(self, var_name: str, value: str | Parameter):
-        """Sets a parameter value in the database."""
+        """Set a parameter value in the database."""
         if isinstance(value, Parameter):
             self.set(value)
         else:
             self.set(Parameter(name=var_name, p_value=value))
 
     def __delitem__(self, var_name: str):
-        """Only deletes from cache. Deleting from the database is not supported."""
+        """Delete a cached entry (database records remain untouched)."""
         del self._cache[var_name]
 
     def get(self, var_name: str | Parameter, refresh: bool = False) -> Parameter:
-        """Retrieves a parameter from the database or cache.
+        """Retrieve a parameter from the database or cache.
 
-        Args:
-            var_name (str | Parameter): The name of the parameter or a Parameter object.
-            refresh (bool): If True, forces refresh from the database.
+        Parameters
+        ----------
+        var_name : str | Parameter
+            Parameter name or object (the ``name`` attribute is inspected).
+        refresh : bool, optional
+            Force a round-trip to the database even if cached.
 
-        Returns:
-            Parameter: The requested parameter.
+        Returns
+        -------
+        Parameter
+            Result populated with ``p_value`` and ``p_comment``.
 
-        Raises:
-            ValueError: If the parameter is not found.
+        Raises
+        ------
+        ValueError
+            If the parameter is missing or not found in RED.
         """
         if isinstance(var_name, Parameter):
             var_name = var_name.name
@@ -148,16 +148,22 @@ class Parameters:
         return result
 
     def set(self, parameter: Parameter) -> ProcResult:
-        """Sets a parameter value in the database.
+        """Persist a parameter value in the database.
 
-        Args:
-            parameter (Parameter): The parameter to set.
+        Parameters
+        ----------
+        parameter : Parameter
+            Record to write via ``red.wsparameterwrite``.
 
-        Returns:
-            ProcResult: The result of the operation.
+        Returns
+        -------
+        ProcResult
+            Outcome reported by the stored procedure.
 
-        Raises:
-            ValueError: If the parameter name is missing or the operation fails.
+        Raises
+        ------
+        ValueError
+            If the parameter name is missing or RED signals an error.
         """
         name = parameter.name
         if name is None:
@@ -190,29 +196,36 @@ class SyncBaseDB:
     """Base class for database synchronization operations."""
 
     def __init__(self, uid: str, host: str, dbname: str, password: str, **db_kwargs):
-        """Initializes the database connection.
+        """Initialize the psycopg connection string.
 
-        Args:
-            uid (str): Database user ID.
-            host (str): Database host.
-            dbname (str): Database name.
-            password (str): Database password.
-            **db_kwargs: Additional connection arguments.
+        Parameters
+        ----------
+        uid : str
+            Database user ID.
+        host : str
+            Database host name.
+        dbname : str
+            Database name.
+        password : str
+            Password for ``uid``.
+        **db_kwargs
+            Additional keyword arguments appended to the libpq connection
+            string (for example ``sslmode="require"``).
         """
         connstr = f"host={host} dbname={dbname} user={uid} password={password} "
         connstr += " ".join([f"{k}={v}" for k, v in db_kwargs.items()])
         self.conn = psycopg.connect(connstr)
 
     def __enter__(self):
-        """Enables use as a context manager."""
+        """Enable use as a context manager."""
         return self
 
     def __exit__(self, exc_type, exc_value, tb):
-        """Cleans up resources on exit."""
+        """Clean up resources on exit."""
         self.cleanup()
 
     def cleanup(self):
-        """Closes the database connection."""
+        """Close the database connection."""
         self.conn.close()
 
     def raw_query(
@@ -221,15 +234,23 @@ class SyncBaseDB:
         params: dict[str, Any] = {},
         row_factory: Optional[psycopg.rows.RowFactory] = None,
     ) -> Any:
-        """Executes a raw SQL query.
+        """Execute a raw SQL query and return ``cursor.fetchall()``.
 
-        Args:
-            query (str): The SQL query to execute.
-            params (dict[str, Any]): Query parameters.
-            row_factory (Optional[psycopg.rows.RowFactory]): Row factory for result formatting.
+        Parameters
+        ----------
+        query : str
+            SQL statement to execute.
+        params : dict[str, Any], optional
+            Parameters interpolated by psycopg.
+        row_factory : psycopg.rows.RowFactory | None, optional
+            Row factory used to shape the result set (for example,
+            :func:`psycopg.rows.dict_row`).
 
-        Returns:
-            Any: Query results.
+        Returns
+        -------
+        Any
+            Whatever ``cursor.fetchall()`` produces under the selected row
+            factory.
         """
         with self.conn.cursor(row_factory=row_factory) as cursor:
             cursor.execute(query, params)
@@ -240,11 +261,22 @@ class SyncMetaRepo(SyncBaseDB):
     """Database repository for metadata synchronization."""
 
     def __init__(self, odbc_dns: str | None = None, **extra_conn_args):
-        """Initializes the metadata repository connection.
+        """Initialize the metadata repository connection.
 
-        Args:
-            odbc_dns (str | None): ODBC DNS name.
-            **extra_conn_args: Additional connection arguments.
+        Parameters
+        ----------
+        odbc_dns : str | None, optional
+            Name of the DSN entry (registry or ``odbc.ini``) to inspect first.
+        **extra_conn_args
+            Additional connection options injected into either the DSN lookup
+            or the libpq environment fallback.
+
+        Notes
+        -----
+        The constructor attempts the following discovery order:
+
+        #. ODBC registry/ini (platform-specific)
+        #. Environment variables such as ``PGHOST`` and ``PGPASSWORD``
         """
         # try odbc configurations first
         conn_args = {}
@@ -285,9 +317,11 @@ class SyncMetaRepo(SyncBaseDB):
 
     @cached_property
     def parameters(self) -> Parameters:
-        """Returns a Parameters instance for parameter operations.
+        """Return a :class:`Parameters` helper for interacting with RED.
 
-        Returns:
-            Parameters: The Parameters handler.
+        Returns
+        -------
+        Parameters
+            Lazily constructed helper bound to the shared connection.
         """
         return Parameters(db_conn=self.conn)

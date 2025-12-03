@@ -1,28 +1,21 @@
-"""Provide subprocess execution wrappers with structured logging.
+"""Structured subprocess helpers with first-party logging.
 
-Summary
--------
-
-``wspy.utils.proc`` provides synchronous and asynchronous subprocess execution
-wrappers that integrate with the wspy logging framework. It simplifies command
-execution with consistent error handling, output capture, and internal logging.
-
-Description
------------
-
-The module wraps Python's ``subprocess`` module to provide a unified interface
-for executing shell commands. It supports both synchronous execution via
-``run()`` and asynchronous execution via ``arun()``, with automatic logging
-through the internal logging system.
-
-Features
+Overview
 --------
 
-- Synchronous and asynchronous command execution.
-- Structured error handling with custom ``CommandError`` exceptions.
-- Automatic output capture and logging.
-- Configurable timeout, working directory, and environment variables.
-- Convenience functions for capturing stdout only.
+:mod:`wspy.utils.proc` centralizes synchronous :func:`run` and asynchronous
+:func:`arun` command execution so that contributors get consistent logging,
+error handling, and result objects. It layers wspy’s internal logger on top of
+Python’s :mod:`subprocess` and :mod:`asyncio.subprocess` modules, ensuring that
+shell output is captured and redacted consistently.
+
+Highlights
+----------
+
+* Rich :class:`CommandResult` objects with helpers such as :meth:`CommandResult.ok`.
+* Structured :class:`CommandError` exceptions with stderr previews.
+* Convenience shorthands :func:`output` and :func:`aoutput` for “just give me stdout”.
+* Optional shell execution, per-call environments, and timeout handling.
 
 Examples
 --------
@@ -31,22 +24,20 @@ Synchronous execution:
 
 .. doctest::
 
-    >>> from wspy.utils.proc import run, CommandError
+    >>> from wspy.utils.proc import run
     >>> res = run("echo", "Hello World")
     >>> res.ok()
     True
     >>> res.stdout.strip()
     'Hello World'
 
-Handling failures:
+Graceful error handling:
 
 .. doctest::
 
     >>> res = run("ls", "/nonexistent", raise_exception=False)
-    >>> res.ok()
-    False
-    >>> res.returncode
-    2
+    >>> (res.ok(), res.returncode)
+    (False, 2)
 
 Asynchronous execution:
 
@@ -56,8 +47,8 @@ Asynchronous execution:
     from wspy.utils.proc import arun
 
     async def main():
-        res = await arun("echo", "Hello async world")
-        print(res.stdout)
+        result = await arun("echo", "Hello async world")
+        print(result.stdout.strip())
 
     asyncio.run(main())
 """
@@ -105,6 +96,14 @@ class CommandResult:
         True
         >>> res.stdout.strip()
         'test'
+
+    Manual construction for bespoke integrations:
+
+    .. doctest::
+
+        >>> from wspy.utils.proc import CommandResult
+        >>> CommandResult(returncode=1, stdout='', stderr='boom').ok()
+        False
     """
 
     returncode: int
@@ -120,6 +119,17 @@ class CommandResult:
         bool
             ``True`` if the command succeeded (returncode is 0 and no exception
             occurred), otherwise ``False``.
+
+        Examples
+        --------
+
+        .. doctest::
+
+            >>> from wspy.utils.proc import CommandResult
+            >>> CommandResult(0, "output", None).ok()
+            True
+            >>> CommandResult(2, None, "boom").ok()
+            False
         """
         return self.returncode == 0 and self.exception is None
 
@@ -153,6 +163,14 @@ class CommandError(Exception):
         ... except CommandError as e:
         ...     print(f"Command {e.cmd} failed with code {e.returncode}")
         Command ['ls', '/nonexistent'] failed with code 2
+
+    Manual instantiation with a custom message:
+
+    .. doctest::
+
+        >>> from wspy.utils.proc import CommandError
+        >>> str(CommandError(["ls"], 1, stderr="boom"))
+        "[1] ['ls'] | stderr: boom"
     """
 
     def __init__(
@@ -251,6 +269,12 @@ def run(
     log_output : bool, optional
         If ``True``, log stdout and stderr to the internal logger. Defaults to
         ``True``.
+
+    .. warning::
+
+        Setting ``shell=True`` executes the command through the platform shell.
+        Prefer passing arguments explicitly unless shell-specific syntax (like
+        pipes or redirection) is required, as this minimizes injection risks.
 
     Returns
     -------
@@ -392,6 +416,12 @@ async def arun(
         If ``True``, log stdout and stderr to the internal logger. Defaults to
         ``True``.
 
+    .. warning::
+
+        ``shell=True`` routes the command through the system shell. Prefer the
+        default argument-per-token execution path to avoid quoting mistakes and
+        shell injection vulnerabilities.
+
     Returns
     -------
     CommandResult
@@ -409,6 +439,17 @@ async def arun(
 
     Examples
     --------
+
+    Quick doctest-ready snippet:
+
+    .. doctest::
+
+        >>> import asyncio
+        >>> async def _demo():
+        ...     result = await arun("echo", "async demo")
+        ...     return result.stdout.strip()
+        >>> asyncio.run(_demo())
+        'async demo'
 
     Basic async usage:
 
@@ -508,6 +549,11 @@ def output(*args: str, **kwargs) -> str:
     output as a stripped string. This is useful when you only need the output
     and don't need error handling details.
 
+    .. note::
+
+        ``output`` always enables ``capture=True`` and strips trailing
+        whitespace so the caller receives a clean string.
+
     Parameters
     ----------
     *args : str
@@ -530,6 +576,8 @@ def output(*args: str, **kwargs) -> str:
         >>> from wspy.utils.proc import output
         >>> output("echo", "Hello World")
         'Hello World'
+        >>> output("python", "-c", "print(' padded ')")
+        'padded'
         >>> output("python", "-c", "print('test')")
         'test'
     """
@@ -544,6 +592,11 @@ async def aoutput(*args: str, **kwargs) -> str:
     Asynchronous convenience function that executes a command and returns only
     the stdout output as a stripped string. This is useful when you only need
     the output and don't need error handling details.
+
+    .. note::
+
+        ``aoutput`` mirrors :func:`output` but awaits :func:`arun`, making it
+        safe to call inside async workflows without blocking the event loop.
 
     Parameters
     ----------
@@ -560,6 +613,12 @@ async def aoutput(*args: str, **kwargs) -> str:
 
     Examples
     --------
+
+    .. doctest::
+
+        >>> import asyncio
+        >>> asyncio.run(aoutput("echo", "Hello async"))
+        'Hello async'
 
     .. code-block:: python
 
