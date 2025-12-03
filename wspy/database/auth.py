@@ -166,27 +166,57 @@ class InteractiveEntraOAuth2:
         self._encrypt_cls = encrypt_cls
 
     def get_token(self, refresh: bool = False, refresh_attempt: int = 0) -> credentials.AccessToken:
-        """Return an access token using persisted or interactive MSAL flows.
+        """Acquire an access token, using persisted or interactive MSAL flows.
+
+        This method tries to retrieve an Azure access token for the configured
+        scopes. If a token cache file does not exist or if a refresh is
+        requested, an interactive browser login is triggered and the resulting
+        credentials are persisted to disk (optionally encrypted). If the cache is
+        present, it is deserialized and used for a silent token acquisition; if a
+        stored token is invalid or expired, the cache is purged and a new
+        interactive login initiated (with a maximum of 2 attempts).
+
+        Token cache persistence:
+          - The MSAL token cache is serialized, compressed, base64-encoded, and then optionally encrypted.
+          - It is stored on disk in JSON format alongside basic account metadata needed to reconstruct
+            the necessary MSAL PublicClientApplication and authorities for silent token retrieval.
 
         Parameters
         ----------
         refresh : bool, optional
-            Forces an interactive browser login when ``True`` even if a token
-            cache already exists on disk.
+            If ``True``, forces an interactive browser authentication flow,
+            ignoring any existing token cache file (default: ``False``).
+        refresh_attempt : int, optional
+            Internal use only. Tracks recursive refresh attempts to avoid infinite retry loops.
 
         Returns
         -------
         azure.core.credentials.AccessToken
-            Valid access token paired with its expiration timestamp in epoch
-            seconds.
+            The Azure access token for the configured scopes, with an expiration UTC timestamp.
 
         Raises
         ------
         ValueError
-            If no accounts exist within the MSAL cache.
+            If no accounts exist in the MSAL cache, or if token retrieval fails after max attempts.
         Exception
-            Re-raised for serialization, deserialization, or file IO errors
-            encountered while handling the token cache.
+            If the token cache cannot be (de)serialized or any file or encryption error occurs.
+
+        Notes
+        -----
+        - Logging is used at DEBUG/INFO/ERROR levels to capture all cache and credential decisions.
+        - If a token cannot be silently acquired from cache, this method auto-removes the cache
+          and retries an interactive flow (maximum once).
+        - Uses MSAL's `acquire_token_silent_with_error` to surface details if silent acquisition fails.
+
+        Examples
+        --------
+        .. code-block:: python
+
+            from wspy.database.auth import InteractiveEntraOAuth2
+            auth = InteractiveEntraOAuth2(scopes="https://database.windows.net/.default")
+            token = auth.get_token()
+            print(token.token)  # The raw Bearer token
+
         """
         if not self._token_cache_file.exists() or refresh:
             _internal_log("DEBUG", "No token cache file found, running normal workflow")
