@@ -538,22 +538,6 @@ class RedLogger:
 _logger: RedLogger | None = None
 
 
-def _internal_log(level: str, message: str, *args, **kwargs) -> None:
-    """Emit a message using the singleton logger without importing callers.
-
-    Parameters
-    ----------
-    level : str
-        Loguru level name (for example ``"INFO"``).
-    message : str
-        Text to log.
-    *args, **kwargs
-        Passed straight to :func:`loguru.logger.log`.
-    """
-    global _logger
-    _logger._logger.log(level, message, *args, **kwargs)
-
-
 def get_logger() -> RedLogger:
     """Return the process-wide :class:`RedLogger` instance.
 
@@ -570,6 +554,21 @@ def get_logger() -> RedLogger:
     if _logger is None:
         _logger = RedLogger()
     return _logger
+
+
+def _internal_log(level: str, message: str, *args, **kwargs) -> None:
+    """Emit a message using the singleton logger without importing callers.
+
+    Parameters
+    ----------
+    level : str
+        Loguru level name (for example ``"INFO"``).
+    message : str
+        Text to log.
+    *args, **kwargs
+        Passed straight to :func:`loguru.logger.log`.
+    """
+    get_logger()._logger.log(level, message, *args, **kwargs)
 
 
 if __name__ == "__main__":

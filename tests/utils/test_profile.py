@@ -20,8 +20,6 @@ def test_create_connection(pm: ProfileManager):
     want = {
         "connectionName": "test_connection",
         "connectionString": "test_connection_string",
-        "databaseType": "test_database_type",
-        "dsn": "test_dsn",
         "password": "test_password",
         "userId": "test_user_id",
         "authTokens": {},
@@ -43,8 +41,6 @@ def test_create_connection(pm: ProfileManager):
     conn = Connection(
         connection_name=want["connectionName"],
         connection_string=want["connectionString"],
-        database_type=want["databaseType"],
-        dsn=want["dsn"],
         password=want["password"],
         user_id=want["userId"],
         auth_tokens=AuthTokens(
