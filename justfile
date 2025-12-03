@@ -25,3 +25,8 @@ dev-shell:
   #!/usr/bin/env bash
   docker build -t wspy-dev -f Dockerfile.dev.shell . && \
   docker run --rm -it wspy-dev
+
+pytest-test:
+  uv run pytest -vv tests/
+
+test-all: sphinx-doc-test pytest-test 
