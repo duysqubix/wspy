@@ -27,7 +27,15 @@ pip install -e .
 import os
 from pathlib import Path
 
-from wspy import get_logger, SyncMetaRepo, Parameter, ProfileManager, AuthTokens, TokenName, ProcResult
+from wspy import (
+    AuthTokens,
+    Parameter,
+    ProcResult,
+    ProfileManager,
+    SyncMetaRepo,
+    TokenName,
+    get_logger,
+)
 
 logger = get_logger()
 logger.level("INFO")
@@ -36,16 +44,18 @@ logger.info("Starting RED job")
 dsn = os.environ["WSL_META_DSN"]
 
 with SyncMetaRepo(odbc_dns=dsn) as repo:
-    # Fetch the profile path stored in RED parameters
     profile_path = Path(repo.parameters["PROFILE_PATH"].p_value)
 
-    # Update authentication state and persist changes to disk
-    with ProfileManager(profile_path, format_json=True) as profile:
-        tokens = profile.get_auth_tokens("my_connection")
-        tokens.update_token(TokenName.TOKEN_1, value="token-value", displayName="Service Principal")
-        profile.set_auth_tokens("my_connection", tokens)
+    with ProfileManager(profile_path, format_json=True, sort_keys=True) as manager:
+        # Update the root-level tokens
+        manager.root.auth_tokens.update_token(TokenName.TOKEN_1, "token-value", "Service Principal")
 
-    # Persist a job status flag back to RED with standardized results
+        # Adjust a specific connection in-place
+        connection = manager.root.connections.get("my_connection")
+        connection.auth_config.auth_script_command = "python auth_script.py"
+        connection.auth_config.auth_expires_after_mins = 60
+        connection.auth_tokens.update_token(TokenName.TOKEN_2, "fallback-token", "Secondary Principal")
+
     result = repo.parameters.set(Parameter(name="JOB_STATUS", p_value="Job succeeded"))
     if result == ProcResult.UPDATED:
         logger.info("Job status updated in RED")
@@ -76,20 +86,36 @@ Use `RedLogger.redirect_stdout_stderr()` to capture `print` and warnings when ru
 
 ### Profile Management (`wspy.utils.profile`)
 
-Profile files are JSON documents shipped with RED. `ProfileManager` exposes helpers to read and mutate connections, authentication settings, and tokens.
+Profile files are JSON documents shipped with RED. `ProfileManager` deserializes them
+into a tree of dataclasses (``Config``, ``Connection``, ``AuthTokens``) that you
+can mutate directly via :pyattr:`ProfileManager.root`. Each class ships with
+comprehensive Sphinx docstrings and doctests—open `wspy/utils/profile.py` for
+concrete usage that mirrors the snippet below.
 
 ```python
-from wspy import ProfileManager, AuthConfig, AuthTokens, TokenName
+from wspy.utils.profile import AuthConfig, AuthToken, AuthTokens, Connection, ProfileManager, TokenName
 
-with ProfileManager("connection.profile", format_json=True) as profile:
-    auth = profile.get_auth_config("root")
-    auth.authScriptCommand = "python auth_script.py"
-    auth.authExpiresAfterMins = 60
-    profile.set_auth_config("root", auth)
+with ProfileManager("connection.profile", format_json=True) as manager:
+    manager.root.auth_tokens.update_token(TokenName.TOKEN_1, "token", "Azure Token")
 
-    tokens = profile.get_auth_tokens("root")
-    tokens.update_token(TokenName.TOKEN_1, value="token", displayName="Azure Token")
-    profile.set_auth_tokens("root", tokens)
+    try:
+        connection = manager.root.connections.get("analytics")
+    except KeyError:
+        connection = Connection(
+            connection_name="analytics",
+            connection_string="DSN=meta",
+            password="secret",
+            user_id="etl",
+            auth_config=AuthConfig.skeleton(),
+            auth_tokens=AuthTokens(
+                token_1=AuthToken(value="token", displayName="Azure Token"),
+            ),
+        )
+        manager.root.connections.append(connection)
+
+    connection.auth_config.auth_script_command = "python auth_script.py"
+    connection.auth_config.auth_expires_after_mins = 60
+    connection.auth_tokens.update_token(TokenName.TOKEN_2, "refresh-token", "Fallback Token")
 ```
 
 ### Meta Repository Utilities (`wspy.database.sync`)

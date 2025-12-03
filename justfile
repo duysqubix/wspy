@@ -12,11 +12,14 @@ push:
 
 
 sphinx-docs:
-  uv run sphinx-apidoc -f -o docs/source wspy
+  uv run sphinx-apidoc -f -o docs/source wspy/
 
 
 sphinx-live: sphinx-docs
   uv run sphinx-autobuild  docs/source docs/build/html --watch wspy --open-browser
+
+sphinx-doc-test: sphinx-docs
+  uv run sphinx-build -b doctest docs/source docs/build/html
 
 dev-shell:
   #!/usr/bin/env bash
