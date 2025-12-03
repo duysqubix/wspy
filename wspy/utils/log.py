@@ -130,21 +130,21 @@ EXIT_IDENTIFIER: str = "__result__{err_code}"
 
 # Mapping of log levels to result types
 level_to_type = {
-    logging.DEBUG: ResultType.DETAIL.value,
-    logging.INFO: ResultType.DETAIL.value,
-    logging.WARNING: ResultType.AUDIT.value,
-    logging.ERROR: ResultType.AUDIT.value,
-    logging.CRITICAL: ResultType.AUDIT.value,
+    "DEBUG": ResultType.DETAIL.value,
+    "INFO": ResultType.DETAIL.value,
+    "WARNING": ResultType.AUDIT.value,
+    "ERROR": ResultType.AUDIT.value,
+    "CRITICAL": ResultType.AUDIT.value,
 }
 #: Map standard logging levels to RED result categories.
 
 # Mapping of log levels to exit codes
 level_to_code = {
-    logging.DEBUG: ExitCode.INFO.value,
-    logging.INFO: ExitCode.INFO.value,
-    logging.WARNING: ExitCode.WARNING.value,
-    logging.ERROR: ExitCode.FAILURE.value,
-    logging.CRITICAL: ExitCode.FAILURE.value,
+    "DEBUG": ExitCode.INFO.value,
+    "INFO": ExitCode.INFO.value,
+    "WARNING": ExitCode.WARNING.value,
+    "ERROR": ExitCode.FAILURE.value,
+    "CRITICAL": ExitCode.FAILURE.value,
 }
 #: Map standard logging levels to RED exit codes.
 
@@ -184,9 +184,9 @@ def _serialize(record):
         msg = f"{excep_msg}\n{msg}"
 
     data = {
-        "type": level_to_type.get(record["level"].no, ResultType.DETAIL.value),
+        "type": level_to_type.get(record["level"].name, ResultType.DETAIL.value),
         "message": msg,
-        "statusCode": level_to_code.get(record["level"].no, ExitCode.INFO.value),
+        "statusCode": level_to_code.get(record["level"].name, ExitCode.INFO.value),
     }
 
     if "__result__" in record:
