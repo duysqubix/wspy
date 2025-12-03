@@ -126,28 +126,58 @@ encrypt the cache before persisting it to disk.</p></li>
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="wspy.database.auth.InteractiveEntraOAuth2.get_token">
-<span class="sig-name descname"><span class="pre">get_token</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">refresh</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">AccessToken</span></span></span><a class="headerlink" href="#wspy.database.auth.InteractiveEntraOAuth2.get_token" title="Link to this definition"></a></dt>
-<dd><p>Return an access token using persisted or interactive MSAL flows.</p>
+<span class="sig-name descname"><span class="pre">get_token</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">refresh</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">refresh_attempt</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">AccessToken</span></span></span><a class="headerlink" href="#wspy.database.auth.InteractiveEntraOAuth2.get_token" title="Link to this definition"></a></dt>
+<dd><p>Acquire an access token, using persisted or interactive MSAL flows.</p>
+<p>This method tries to retrieve an Azure access token for the configured
+scopes. If a token cache file does not exist or if a refresh is
+requested, an interactive browser login is triggered and the resulting
+credentials are persisted to disk (optionally encrypted). If the cache is
+present, it is deserialized and used for a silent token acquisition; if a
+stored token is invalid or expired, the cache is purged and a new
+interactive login initiated (with a maximum of 2 attempts).</p>
+<dl class="simple">
+<dt>Token cache persistence:</dt><dd><ul class="simple">
+<li><p>The MSAL token cache is serialized, compressed, base64-encoded, and then optionally encrypted.</p></li>
+<li><p>It is stored on disk in JSON format alongside basic account metadata needed to reconstruct
+the necessary MSAL PublicClientApplication and authorities for silent token retrieval.</p></li>
+</ul>
+</dd>
+</dl>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>refresh</strong> (<em>bool</em><em>, </em><em>optional</em>) – Forces an interactive browser login when <code class="docutils literal notranslate"><span class="pre">True</span></code> even if a token
-cache already exists on disk.</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>refresh</strong> (<em>bool</em><em>, </em><em>optional</em>) – If <code class="docutils literal notranslate"><span class="pre">True</span></code>, forces an interactive browser authentication flow,
+ignoring any existing token cache file (default: <code class="docutils literal notranslate"><span class="pre">False</span></code>).</p></li>
+<li><p><strong>refresh_attempt</strong> (<em>int</em><em>, </em><em>optional</em>) – Internal use only. Tracks recursive refresh attempts to avoid infinite retry loops.</p></li>
+</ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Valid access token paired with its expiration timestamp in epoch
-seconds.</p>
+<dd class="field-even"><p>The Azure access token for the configured scopes, with an expiration UTC timestamp.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>azure.core.credentials.AccessToken</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><strong>ValueError</strong> – If no accounts exist within the MSAL cache.</p></li>
-<li><p><strong>Exception</strong> – Re-raised for serialization, deserialization, or file IO errors
-    encountered while handling the token cache.</p></li>
+<li><p><strong>ValueError</strong> – If no accounts exist in the MSAL cache, or if token retrieval fails after max attempts.</p></li>
+<li><p><strong>Exception</strong> – If the token cache cannot be (de)serialized or any file or encryption error occurs.</p></li>
 </ul>
 </dd>
 </dl>
+<p class="rubric">Notes</p>
+<ul class="simple">
+<li><p>Logging is used at DEBUG/INFO/ERROR levels to capture all cache and credential decisions.</p></li>
+<li><p>If a token cannot be silently acquired from cache, this method auto-removes the cache
+and retries an interactive flow (maximum once).</p></li>
+<li><p>Uses MSAL’s <cite>acquire_token_silent_with_error</cite> to surface details if silent acquisition fails.</p></li>
+</ul>
+<p class="rubric">Examples</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.database.auth</span><span class="w"> </span><span class="kn">import</span> <span class="n">InteractiveEntraOAuth2</span>
+<span class="n">auth</span> <span class="o">=</span> <span class="n">InteractiveEntraOAuth2</span><span class="p">(</span><span class="n">scopes</span><span class="o">=</span><span class="s2">&quot;https://database.windows.net/.default&quot;</span><span class="p">)</span>
+<span class="n">token</span> <span class="o">=</span> <span class="n">auth</span><span class="o">.</span><span class="n">get_token</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">token</span><span class="o">.</span><span class="n">token</span><span class="p">)</span>  <span class="c1"># The raw Bearer token</span>
+</pre></div>
+</div>
 </dd></dl>
 
 </dd></dl>
@@ -225,7 +255,7 @@ management helpers round out the utilities.</p>
 <div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.database.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">PGFileEntry</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">entry</span> <span class="o">=</span> <span class="n">PGFileEntry</span><span class="p">(</span><span class="s2">&quot;host&quot;</span><span class="p">,</span> <span class="s2">&quot;5432&quot;</span><span class="p">,</span> <span class="s2">&quot;db&quot;</span><span class="p">,</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;pa:ss&quot;</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">entry</span><span class="o">.</span><span class="n">password</span>  <span class="c1"># colon is escaped</span>
-<span class="go">&#39;pa\:ss&#39;</span>
+<span class="go">&#39;pa\\:ss&#39;</span>
 </pre></div>
 </div>
 <dl class="py attribute">
@@ -342,11 +372,6 @@ return dictionary keys).</p>
 <span class="go"> &gt;&gt;&gt; conn = get_env_connstr()</span>
 <span class="go"> &gt;&gt;&gt; conn[&quot;host&quot;], conn[&quot;uid&quot;]</span>
 <span class="go"> (&#39;localhost&#39;, &#39;admin&#39;)</span>
-<span class="go"> &gt;&gt;&gt; for key, value in saved.items():</span>
-<span class="go"> ...     if value is None:</span>
-<span class="go"> ...         os.environ.pop(key, None)</span>
-<span class="go"> ...     else:</span>
-<span class="go"> ...         os.environ[key] = value</span>
 </pre></div>
 </div>
 </dd></dl>
