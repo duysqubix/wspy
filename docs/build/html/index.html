@@ -99,7 +99,15 @@ pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </s
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">wspy</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_logger</span><span class="p">,</span> <span class="n">SyncMetaRepo</span><span class="p">,</span> <span class="n">Parameter</span><span class="p">,</span> <span class="n">ProfileManager</span><span class="p">,</span> <span class="n">AuthTokens</span><span class="p">,</span> <span class="n">TokenName</span><span class="p">,</span> <span class="n">ProcResult</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">wspy</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">AuthTokens</span><span class="p">,</span>
+    <span class="n">Parameter</span><span class="p">,</span>
+    <span class="n">ProcResult</span><span class="p">,</span>
+    <span class="n">ProfileManager</span><span class="p">,</span>
+    <span class="n">SyncMetaRepo</span><span class="p">,</span>
+    <span class="n">TokenName</span><span class="p">,</span>
+    <span class="n">get_logger</span><span class="p">,</span>
+<span class="p">)</span>
 
 <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">()</span>
 <span class="n">logger</span><span class="o">.</span><span class="n">level</span><span class="p">(</span><span class="s2">&quot;INFO&quot;</span><span class="p">)</span>
@@ -108,16 +116,18 @@ pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </s
 <span class="n">dsn</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">&quot;WSL_META_DSN&quot;</span><span class="p">]</span>
 
 <span class="k">with</span> <span class="n">SyncMetaRepo</span><span class="p">(</span><span class="n">odbc_dns</span><span class="o">=</span><span class="n">dsn</span><span class="p">)</span> <span class="k">as</span> <span class="n">repo</span><span class="p">:</span>
-    <span class="c1"># Fetch the profile path stored in RED parameters</span>
     <span class="n">profile_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">repo</span><span class="o">.</span><span class="n">parameters</span><span class="p">[</span><span class="s2">&quot;PROFILE_PATH&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">p_value</span><span class="p">)</span>
 
-    <span class="c1"># Update authentication state and persist changes to disk</span>
-    <span class="k">with</span> <span class="n">ProfileManager</span><span class="p">(</span><span class="n">profile_path</span><span class="p">,</span> <span class="n">format_json</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">profile</span><span class="p">:</span>
-        <span class="n">tokens</span> <span class="o">=</span> <span class="n">profile</span><span class="o">.</span><span class="n">get_auth_tokens</span><span class="p">(</span><span class="s2">&quot;my_connection&quot;</span><span class="p">)</span>
-        <span class="n">tokens</span><span class="o">.</span><span class="n">update_token</span><span class="p">(</span><span class="n">TokenName</span><span class="o">.</span><span class="n">TOKEN_1</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="s2">&quot;token-value&quot;</span><span class="p">,</span> <span class="n">displayName</span><span class="o">=</span><span class="s2">&quot;Service Principal&quot;</span><span class="p">)</span>
-        <span class="n">profile</span><span class="o">.</span><span class="n">set_auth_tokens</span><span class="p">(</span><span class="s2">&quot;my_connection&quot;</span><span class="p">,</span> <span class="n">tokens</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">ProfileManager</span><span class="p">(</span><span class="n">profile_path</span><span class="p">,</span> <span class="n">format_json</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">manager</span><span class="p">:</span>
+        <span class="c1"># Update the root-level tokens</span>
+        <span class="n">manager</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">auth_tokens</span><span class="o">.</span><span class="n">update_token</span><span class="p">(</span><span class="n">TokenName</span><span class="o">.</span><span class="n">TOKEN_1</span><span class="p">,</span> <span class="s2">&quot;token-value&quot;</span><span class="p">,</span> <span class="s2">&quot;Service Principal&quot;</span><span class="p">)</span>
 
-    <span class="c1"># Persist a job status flag back to RED with standardized results</span>
+        <span class="c1"># Adjust a specific connection in-place</span>
+        <span class="n">connection</span> <span class="o">=</span> <span class="n">manager</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">connections</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;my_connection&quot;</span><span class="p">)</span>
+        <span class="n">connection</span><span class="o">.</span><span class="n">auth_config</span><span class="o">.</span><span class="n">auth_script_command</span> <span class="o">=</span> <span class="s2">&quot;python auth_script.py&quot;</span>
+        <span class="n">connection</span><span class="o">.</span><span class="n">auth_config</span><span class="o">.</span><span class="n">auth_expires_after_mins</span> <span class="o">=</span> <span class="mi">60</span>
+        <span class="n">connection</span><span class="o">.</span><span class="n">auth_tokens</span><span class="o">.</span><span class="n">update_token</span><span class="p">(</span><span class="n">TokenName</span><span class="o">.</span><span class="n">TOKEN_2</span><span class="p">,</span> <span class="s2">&quot;fallback-token&quot;</span><span class="p">,</span> <span class="s2">&quot;Secondary Principal&quot;</span><span class="p">)</span>
+
     <span class="n">result</span> <span class="o">=</span> <span class="n">repo</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">Parameter</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;JOB_STATUS&quot;</span><span class="p">,</span> <span class="n">p_value</span><span class="o">=</span><span class="s2">&quot;Job succeeded&quot;</span><span class="p">))</span>
     <span class="k">if</span> <span class="n">result</span> <span class="o">==</span> <span class="n">ProcResult</span><span class="o">.</span><span class="n">UPDATED</span><span class="p">:</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Job status updated in RED&quot;</span><span class="p">)</span>
@@ -147,18 +157,34 @@ pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </s
 </section>
 <section id="profile-management-wspy-utils-profile">
 <h3>Profile Management (<code class="docutils literal notranslate"><span class="pre">wspy.utils.profile</span></code>)<a class="headerlink" href="#profile-management-wspy-utils-profile" title="Link to this heading"></a></h3>
-<p>Profile files are JSON documents shipped with RED. <code class="docutils literal notranslate"><span class="pre">ProfileManager</span></code> exposes helpers to read and mutate connections, authentication settings, and tokens.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProfileManager</span><span class="p">,</span> <span class="n">AuthConfig</span><span class="p">,</span> <span class="n">AuthTokens</span><span class="p">,</span> <span class="n">TokenName</span>
+<p>Profile files are JSON documents shipped with RED. <code class="docutils literal notranslate"><span class="pre">ProfileManager</span></code> deserializes them
+into a tree of dataclasses (<code class="docutils literal notranslate"><span class="pre">Config</span></code>, <code class="docutils literal notranslate"><span class="pre">Connection</span></code>, <code class="docutils literal notranslate"><span class="pre">AuthTokens</span></code>) that you
+can mutate directly via :pyattr:<code class="docutils literal notranslate"><span class="pre">ProfileManager.root</span></code>. Each class ships with
+comprehensive Sphinx docstrings and doctests—open <code class="docutils literal notranslate"><span class="pre">wspy/utils/profile.py</span></code> for
+concrete usage that mirrors the snippet below.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.utils.profile</span><span class="w"> </span><span class="kn">import</span> <span class="n">AuthConfig</span><span class="p">,</span> <span class="n">AuthToken</span><span class="p">,</span> <span class="n">AuthTokens</span><span class="p">,</span> <span class="n">Connection</span><span class="p">,</span> <span class="n">ProfileManager</span><span class="p">,</span> <span class="n">TokenName</span>
 
-<span class="k">with</span> <span class="n">ProfileManager</span><span class="p">(</span><span class="s2">&quot;connection.profile&quot;</span><span class="p">,</span> <span class="n">format_json</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">profile</span><span class="p">:</span>
-    <span class="n">auth</span> <span class="o">=</span> <span class="n">profile</span><span class="o">.</span><span class="n">get_auth_config</span><span class="p">(</span><span class="s2">&quot;root&quot;</span><span class="p">)</span>
-    <span class="n">auth</span><span class="o">.</span><span class="n">authScriptCommand</span> <span class="o">=</span> <span class="s2">&quot;python auth_script.py&quot;</span>
-    <span class="n">auth</span><span class="o">.</span><span class="n">authExpiresAfterMins</span> <span class="o">=</span> <span class="mi">60</span>
-    <span class="n">profile</span><span class="o">.</span><span class="n">set_auth_config</span><span class="p">(</span><span class="s2">&quot;root&quot;</span><span class="p">,</span> <span class="n">auth</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">ProfileManager</span><span class="p">(</span><span class="s2">&quot;connection.profile&quot;</span><span class="p">,</span> <span class="n">format_json</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">manager</span><span class="p">:</span>
+    <span class="n">manager</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">auth_tokens</span><span class="o">.</span><span class="n">update_token</span><span class="p">(</span><span class="n">TokenName</span><span class="o">.</span><span class="n">TOKEN_1</span><span class="p">,</span> <span class="s2">&quot;token&quot;</span><span class="p">,</span> <span class="s2">&quot;Azure Token&quot;</span><span class="p">)</span>
 
-    <span class="n">tokens</span> <span class="o">=</span> <span class="n">profile</span><span class="o">.</span><span class="n">get_auth_tokens</span><span class="p">(</span><span class="s2">&quot;root&quot;</span><span class="p">)</span>
-    <span class="n">tokens</span><span class="o">.</span><span class="n">update_token</span><span class="p">(</span><span class="n">TokenName</span><span class="o">.</span><span class="n">TOKEN_1</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="s2">&quot;token&quot;</span><span class="p">,</span> <span class="n">displayName</span><span class="o">=</span><span class="s2">&quot;Azure Token&quot;</span><span class="p">)</span>
-    <span class="n">profile</span><span class="o">.</span><span class="n">set_auth_tokens</span><span class="p">(</span><span class="s2">&quot;root&quot;</span><span class="p">,</span> <span class="n">tokens</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">connection</span> <span class="o">=</span> <span class="n">manager</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">connections</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;analytics&quot;</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">KeyError</span><span class="p">:</span>
+        <span class="n">connection</span> <span class="o">=</span> <span class="n">Connection</span><span class="p">(</span>
+            <span class="n">connection_name</span><span class="o">=</span><span class="s2">&quot;analytics&quot;</span><span class="p">,</span>
+            <span class="n">connection_string</span><span class="o">=</span><span class="s2">&quot;DSN=meta&quot;</span><span class="p">,</span>
+            <span class="n">password</span><span class="o">=</span><span class="s2">&quot;secret&quot;</span><span class="p">,</span>
+            <span class="n">user_id</span><span class="o">=</span><span class="s2">&quot;etl&quot;</span><span class="p">,</span>
+            <span class="n">auth_config</span><span class="o">=</span><span class="n">AuthConfig</span><span class="o">.</span><span class="n">skeleton</span><span class="p">(),</span>
+            <span class="n">auth_tokens</span><span class="o">=</span><span class="n">AuthTokens</span><span class="p">(</span>
+                <span class="n">token_1</span><span class="o">=</span><span class="n">AuthToken</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="s2">&quot;token&quot;</span><span class="p">,</span> <span class="n">displayName</span><span class="o">=</span><span class="s2">&quot;Azure Token&quot;</span><span class="p">),</span>
+            <span class="p">),</span>
+        <span class="p">)</span>
+        <span class="n">manager</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">connections</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">connection</span><span class="p">)</span>
+
+    <span class="n">connection</span><span class="o">.</span><span class="n">auth_config</span><span class="o">.</span><span class="n">auth_script_command</span> <span class="o">=</span> <span class="s2">&quot;python auth_script.py&quot;</span>
+    <span class="n">connection</span><span class="o">.</span><span class="n">auth_config</span><span class="o">.</span><span class="n">auth_expires_after_mins</span> <span class="o">=</span> <span class="mi">60</span>
+    <span class="n">connection</span><span class="o">.</span><span class="n">auth_tokens</span><span class="o">.</span><span class="n">update_token</span><span class="p">(</span><span class="n">TokenName</span><span class="o">.</span><span class="n">TOKEN_2</span><span class="p">,</span> <span class="s2">&quot;refresh-token&quot;</span><span class="p">,</span> <span class="s2">&quot;Fallback Token&quot;</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
