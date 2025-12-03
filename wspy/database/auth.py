@@ -165,7 +165,7 @@ class InteractiveEntraOAuth2:
         self._token_cache_file = token_cache_file
         self._encrypt_cls = encrypt_cls
 
-    def get_token(self, refresh: bool = False) -> credentials.AccessToken:
+    def get_token(self, refresh: bool = False, refresh_attempt: int = 0) -> credentials.AccessToken:
         """Return an access token using persisted or interactive MSAL flows.
 
         Parameters
@@ -255,10 +255,22 @@ class InteractiveEntraOAuth2:
             )
 
             account = self.app.get_accounts(username=username)[0]
-            raw_token = self.app.acquire_token_silent(
+            raw_token = self.app.acquire_token_silent_with_error(
                 scopes=[self._scopes],
                 account=account,
             )
+
+            if raw_token.get("error", None):
+                _internal_log("DEBUG", f"Error acquiring token, attempting to refresh: {raw_token.get('error')}")
+                _internal_log("DEBUG", "Removing cached access token file and retrying...")
+                self._token_cache_file.unlink(missing_ok=True)
+
+                if refresh_attempt > 1:
+                    _internal_log("ERROR", "Max refresh attempts reached, giving up")
+                    raise ValueError(f"Error acquiring token: {raw_token.get('error')}")
+                return self.get_token(refresh=True, refresh_attempt=refresh_attempt + 1)
+
+            _internal_log("INFO", f"Raw token: {raw_token}")
 
             expires_in = raw_token["expires_in"]
             expires_on = datetime.datetime.now() + datetime.timedelta(seconds=expires_in)
