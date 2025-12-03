@@ -236,11 +236,6 @@ def get_env_connstr(**additional_args) -> dict[str, str]:
         >>> conn = get_env_connstr()
         >>> conn["host"], conn["uid"]
         ('localhost', 'admin')
-        >>> for key, value in saved.items():
-        ...     if value is None:
-        ...         os.environ.pop(key, None)
-        ...     else:
-        ...         os.environ[key] = value
     """
     additional_args = {k: os.getenv(k) for k in additional_args}
 
@@ -298,7 +293,7 @@ class PGFileEntry:
         >>> from wspy.database.common import PGFileEntry
         >>> entry = PGFileEntry("host", "5432", "db", "user", "pa:ss")
         >>> entry.password  # colon is escaped
-        'pa\\:ss'
+        'pa\\\\:ss'
     """
 
     hostname: str

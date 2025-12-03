@@ -25,8 +25,12 @@ Typical usage keeps mutations scoped to the context manager:
     ...     profile_path = Path(tmp_dir) / "profile.json"
     ...     ProfileManager.empty(profile_path, format_json=True)
     ...     with ProfileManager(profile_path, dry_run=True, format_json=True) as manager:
-    ...         manager.root.auth_tokens.update_token(TokenName.TOKEN_1, "token", "Primary token")
-    ...         manager.root.auth_config.auth_script_command = "echo authenticated"
+    ...         _ = manager.root.auth_tokens.update_token(TokenName.TOKEN_1, "token", "Primary token")
+    ...         _ = manager.root.auth_config.auth_script_command = "echo authenticated"
+    >>> manager.root.auth_tokens.to_dict()["token_1"]["displayName"]
+    'Primary token'
+    >>> manager.root.auth_config.auth_script_command
+    'echo authenticated'
 """
 
 import copy
@@ -477,7 +481,9 @@ class ProfileManager:
         ...     profile_path = Path(tmp_dir) / "profile.json"
         ...     ProfileManager.empty(profile_path)
         ...     with ProfileManager(profile_path, dry_run=True, format_json=True) as manager:
-        ...         manager.root.auth_tokens.update_token(TokenName.TOKEN_3, "xyz", "Automation token")
+        ...         _ = manager.root.auth_tokens.update_token(TokenName.TOKEN_3, "xyz", "Automation token")
+        >>> manager.root.auth_tokens.to_dict()["token_3"]["displayName"]
+        'Automation token'
     """
 
     def __init__(self, profile_path: str, dry_run=False, format_json=False, sort_keys=False):

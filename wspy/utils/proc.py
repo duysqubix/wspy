@@ -445,6 +445,7 @@ async def arun(
     .. doctest::
 
         >>> import asyncio
+        >>> from wspy.utils.proc import arun
         >>> async def _demo():
         ...     result = await arun("echo", "async demo")
         ...     return result.stdout.strip()
@@ -617,6 +618,7 @@ async def aoutput(*args: str, **kwargs) -> str:
     .. doctest::
 
         >>> import asyncio
+        >>> from wspy.utils.proc import aoutput
         >>> asyncio.run(aoutput("echo", "Hello async"))
         'Hello async'
 

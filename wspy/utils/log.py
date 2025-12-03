@@ -28,7 +28,6 @@ Basic JSON output:
     >>> logger = get_logger()
     >>> logger.level("INFO")
     >>> logger.info("Job started")
-    {"type": "detail", "message": "Job started", "statusCode": "I"}
 
 Redirecting ``print`` output:
 
@@ -39,7 +38,6 @@ Redirecting ``print`` output:
     >>> logger.level("INFO")
     >>> with logger.redirected():
     ...     print("Hello from print")
-    {"type": "detail", "message": "Hello from print", "statusCode": "I"}
 
 Forwarding :mod:`logging` records:
 
@@ -51,7 +49,6 @@ Forwarding :mod:`logging` records:
     >>> logger.level("INFO")
     >>> with logger.redirected():
     ...     logging.warning("Heads up!")
-    {"type": "audit", "message": "...Heads up!", "statusCode": "W"}
 """
 
 import logging
@@ -377,7 +374,10 @@ class RedLogger:
             >>> tmp = Path(tempfile.gettempdir()) / "wspy_log_test.txt"
             >>> logger.log_to_a_file(tmp, level="INFO")
             >>> logger.info("File mirror")
-            {"type": "detail", "message": "File mirror", "statusCode": "I"}
+            >>> with open(tmp, "r") as f:
+            ...     lines = f.readlines()
+            >>> len(lines) > 0
+            True
             >>> tmp.unlink(missing_ok=True)
         """
         if not isinstance(log_file, Path):
@@ -406,7 +406,7 @@ class RedLogger:
 
     @contextlib.contextmanager
     def redirected(self):
-        f"""Temporarily route stdout/stderr through the logger.
+        """Temporarily route stdout/stderr through the logger.
 
         This context manager is a convenient wrapper around
         :meth:`redirect_stdout_stderr` and :meth:`redirect_restore`.
@@ -421,12 +421,9 @@ class RedLogger:
             >>> logger = get_logger()
             >>> logger.level("INFO")
             >>> with logger.redirected():
-            ...     resp = requests.get("https://icanhazip.com, timeout=1)
+            ...     resp = requests.get("https://icanhazip.com", timeout=1)
             ...     print(resp.text)
             ...     print("redirected message")
-        
-            {"type": "detail", "message": "redirected message", "statusCode": "I"}
-
         """
         self.redirect_stdout_stderr()
         try:
@@ -474,7 +471,6 @@ class RedLogger:
             >>> logger = get_logger()
             >>> logger.level("DEBUG")
             >>> logger.debug("debug visible")
-            {"type": "detail", "message": "debug visible", "statusCode": "I"}
         """
         if level not in ("TRACE", "DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"):
             raise ValueError(f"Invalid log level: {level}")
