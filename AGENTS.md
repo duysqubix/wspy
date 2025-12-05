@@ -14,11 +14,89 @@ Follow PEP 8 with 4-space indentation and a 120-character limit enforced by Ru
 
 ## Documentation Style
 
-Ensure all files contain descriptive and valuable documentation depending on the kind of file. For python files, ensure the coding style and documentation guide follows that of Google python standards and that all documentation follows sphinx style, ensure to add doc-tests where applicable for python files. When reviewing files to add documentation the following tags `<FOR AI> </FOR AI>` will encapsulate context that can be used to influence the documentation at that particular place.
+Ensure all files contain descriptive and valuable documentation depending on the kind of file. For python files, ensure the coding style and documentation guide follows that of Google python standards and that all documentation follows sphinx style, ensure to add doc-tests where applicable for python files. When reviewing files to add documentation the following tags `<FOR AI> </FOR AI>` will encapsulate context that can be used to influence the documentation at that particular place. After every documentation modification, make sure as a final step to update the projects README.md appropriately as defined by the instructions in the README.md section below.
+
+## README.md
+
+## README.md
+
+Use the following layout for your `README.md`:
+
+1. **Project Title & One-Line Description**
+
+   - Name of the project
+   - 1–2 sentence summary of what it does and for whom
+
+2. **Badges (optional)**
+
+   - Build status, test coverage, latest version, license, etc.
+
+3. **Table of Contents (optional for short READMEs)**
+
+   - Links to major sections below
+
+4. **Features**
+
+   - Bullet list of key capabilities
+   - What makes it useful or different
+   - Emphasize key words for each bullet to highlight value of bullet item.
+
+5. **Screenshots / Demo**
+
+   - Screenshots, GIFs, or a link to a live demo
+   - Quick visual showing the value
+
+6. **Getting Started / Quick Start**
+
+   - **Prerequisites** (languages, runtimes, tools, services)
+   - **Installation** (how to install dependencies, set up environment)
+   - **Basic Usage** (minimal example or command to run the project)
+
+7. **Usage / Examples**
+
+   - Common workflows and commands
+   - Code snippets or API usage examples
+
+8. **Project Structure**
+
+   - Short description of key directories and files
+   - Helps newcomers navigate the codebase
+
+9. **Development**
+
+- How to run tests
+- Linting / formatting commands
+- Local development workflow (e.g., `npm run dev`, `docker-compose up`)
+
+11. **Deployment / Release**
+
+- How it’s deployed (if relevant)
+- Any CI/CD or build steps that matter to users or contributors
+
+12. **Roadmap (optional)**
+
+- Planned features / future work
+
+13. **Contributing**
+
+- Link to `CONTRIBUTING.md` (if present)
+- Guidelines for issues, pull requests, and coding style
+
+14. **FAQ / Troubleshooting (optional)**
+
+- Common issues and quick fixes
+
+15. **License**
+
+- License name and link to `LICENSE` file
+
+16. **Acknowledgements / Credits**
+
+- Libraries, inspirations, contributors, sponsors, etc.
 
 ## Testing Guidelines
 
-Write pytest-based tests under `tests/`, mirroring the module path and naming files `test_<module>.py`. Mock RED services, DSNs, and token providers so tests stay deterministic. Cover failure paths like profile parsing errors or token refresh retries. Before submitting, run `uv run pytest` and include any notable output in your PR description.
+Write pytest-based tests under `tests/`, mirroring the module path and naming files `test_<module>.py`. Mock RED services, DSNs, and token providers so tests stay deterministic. Cover failure paths like profile parsing errors or token refresh retries. Before submitting, run `just test-all` and include any notable output in your PR description.
 
 ## Commit & Pull Request Guidelines
 
