@@ -51,7 +51,21 @@
 <li class="toctree-l4"><a class="reference internal" href="wspy.utils.html">wspy.utils package</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#module-contents">Module contents</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-wspy">Module contents</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#wspy.AuthConfig"><code class="docutils literal notranslate"><span class="pre">AuthConfig</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#wspy.AuthToken"><code class="docutils literal notranslate"><span class="pre">AuthToken</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#wspy.AuthTokens"><code class="docutils literal notranslate"><span class="pre">AuthTokens</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#wspy.DPAPIEncrypt"><code class="docutils literal notranslate"><span class="pre">DPAPIEncrypt</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#wspy.DefaultEncrypt"><code class="docutils literal notranslate"><span class="pre">DefaultEncrypt</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#wspy.ExecutionContext"><code class="docutils literal notranslate"><span class="pre">ExecutionContext</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#wspy.Parameter"><code class="docutils literal notranslate"><span class="pre">Parameter</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#wspy.ProfileManager"><code class="docutils literal notranslate"><span class="pre">ProfileManager</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#wspy.RedLogger"><code class="docutils literal notranslate"><span class="pre">RedLogger</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#wspy.SyncMetaRepo"><code class="docutils literal notranslate"><span class="pre">SyncMetaRepo</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#wspy.TokenName"><code class="docutils literal notranslate"><span class="pre">TokenName</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#wspy.get_logger"><code class="docutils literal notranslate"><span class="pre">get_logger()</span></code></a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -91,9 +105,21 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="wspy.database.html">wspy.database package</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="wspy.database.html#submodules">Submodules</a></li>
-<li class="toctree-l2"><a class="reference internal" href="wspy.database.html#wspy-database-auth-module">wspy.database.auth module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="wspy.database.html#module-wspy.database.common">wspy.database.common module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="wspy.database.html#module-wspy.database.auth">wspy.database.auth module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="wspy.database.html#overview">Overview</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wspy.database.html#wspy.database.auth.InteractiveEntraOAuth2"><code class="docutils literal notranslate"><span class="pre">InteractiveEntraOAuth2</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="wspy.database.html#wspy.database.auth.InteractiveEntraOAuth2.get_token"><code class="docutils literal notranslate"><span class="pre">InteractiveEntraOAuth2.get_token()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="wspy.database.html#wspy.database.auth.PersistedTokenCache"><code class="docutils literal notranslate"><span class="pre">PersistedTokenCache</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="wspy.database.html#wspy.database.auth.PersistedTokenCache.deserialize"><code class="docutils literal notranslate"><span class="pre">PersistedTokenCache.deserialize()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="wspy.database.html#wspy.database.auth.PersistedTokenCache.serialize"><code class="docutils literal notranslate"><span class="pre">PersistedTokenCache.serialize()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="wspy.database.html#module-wspy.database.common">wspy.database.common module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="wspy.database.html#id1">Overview</a></li>
 <li class="toctree-l3"><a class="reference internal" href="wspy.database.html#wspy.database.common.PGFileEntry"><code class="docutils literal notranslate"><span class="pre">PGFileEntry</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="wspy.database.html#wspy.database.common.PGFileEntry.database"><code class="docutils literal notranslate"><span class="pre">PGFileEntry.database</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="wspy.database.html#wspy.database.common.PGFileEntry.hostname"><code class="docutils literal notranslate"><span class="pre">PGFileEntry.hostname</span></code></a></li>
@@ -125,11 +151,6 @@
 <li class="toctree-l4"><a class="reference internal" href="wspy.database.html#wspy.database.parameters.Parameter.p_value"><code class="docutils literal notranslate"><span class="pre">Parameter.p_value</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="wspy.database.html#wspy.database.parameters.Parameters"><code class="docutils literal notranslate"><span class="pre">Parameters</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="wspy.database.html#wspy.database.parameters.Parameters.get"><code class="docutils literal notranslate"><span class="pre">Parameters.get()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="wspy.database.html#wspy.database.parameters.Parameters.set"><code class="docutils literal notranslate"><span class="pre">Parameters.set()</span></code></a></li>
-</ul>
-</li>
 <li class="toctree-l3"><a class="reference internal" href="wspy.database.html#wspy.database.parameters.ProcResult"><code class="docutils literal notranslate"><span class="pre">ProcResult</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="wspy.database.html#wspy.database.parameters.ProcResult.CREATED"><code class="docutils literal notranslate"><span class="pre">ProcResult.CREATED</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="wspy.database.html#wspy.database.parameters.ProcResult.ERROR"><code class="docutils literal notranslate"><span class="pre">ProcResult.ERROR</span></code></a></li>
@@ -140,7 +161,7 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="wspy.database.html#module-wspy.database.sync">wspy.database.sync module</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="wspy.database.html#id1">Overview</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wspy.database.html#id2">Overview</a></li>
 <li class="toctree-l3"><a class="reference internal" href="wspy.database.html#highlights">Highlights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="wspy.database.html#wspy.database.sync.SyncBaseDB"><code class="docutils literal notranslate"><span class="pre">SyncBaseDB</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="wspy.database.html#wspy.database.sync.SyncBaseDB.cleanup"><code class="docutils literal notranslate"><span class="pre">SyncBaseDB.cleanup()</span></code></a></li>
@@ -148,12 +169,26 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="wspy.database.html#wspy.database.sync.SyncMetaRepo"><code class="docutils literal notranslate"><span class="pre">SyncMetaRepo</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="wspy.database.html#wspy.database.sync.SyncMetaRepo.param"><code class="docutils literal notranslate"><span class="pre">SyncMetaRepo.param</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="wspy.database.html#wspy.database.sync.SyncMetaRepo.parameters"><code class="docutils literal notranslate"><span class="pre">SyncMetaRepo.parameters</span></code></a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="wspy.database.html#module-contents">Module contents</a></li>
+<li class="toctree-l2"><a class="reference internal" href="wspy.database.html#module-wspy.database">Module contents</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="wspy.database.html#wspy.database.Parameter"><code class="docutils literal notranslate"><span class="pre">Parameter</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="wspy.database.html#wspy.database.Parameter.name"><code class="docutils literal notranslate"><span class="pre">Parameter.name</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="wspy.database.html#wspy.database.Parameter.p_comment"><code class="docutils literal notranslate"><span class="pre">Parameter.p_comment</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="wspy.database.html#wspy.database.Parameter.p_value"><code class="docutils literal notranslate"><span class="pre">Parameter.p_value</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="wspy.database.html#wspy.database.SyncMetaRepo"><code class="docutils literal notranslate"><span class="pre">SyncMetaRepo</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="wspy.database.html#wspy.database.SyncMetaRepo.param"><code class="docutils literal notranslate"><span class="pre">SyncMetaRepo.param</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="wspy.database.html#wspy.database.SyncMetaRepo.parameters"><code class="docutils literal notranslate"><span class="pre">SyncMetaRepo.parameters</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="wspy.utils.html">wspy.utils package</a><ul>
@@ -335,8 +370,699 @@
 </ul>
 </div>
 </section>
-<section id="module-contents">
-<h2>Module contents<a class="headerlink" href="#module-contents" title="Link to this heading"></a></h2>
+<section id="module-wspy">
+<span id="module-contents"></span><h2>Module contents<a class="headerlink" href="#module-wspy" title="Link to this heading"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="wspy.AuthConfig">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">wspy.</span></span><span class="sig-name descname"><span class="pre">AuthConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">auth_script_command</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">auth_expires_after_mins</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wspy.AuthConfig" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Execution metadata for WhereScape authentication scripts.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>auth_script_command</strong> (<em>str</em>) – Command or script invoked to refresh tokens.</p></li>
+<li><p><strong>auth_expires_after_mins</strong> (<em>int</em>) – Cache duration before the script must run again.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.utils.profile</span><span class="w"> </span><span class="kn">import</span> <span class="n">AuthConfig</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">config</span> <span class="o">=</span> <span class="n">AuthConfig</span><span class="p">(</span><span class="n">auth_script_command</span><span class="o">=</span><span class="s2">&quot;python auth.py&quot;</span><span class="p">,</span> <span class="n">auth_expires_after_mins</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">config</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()[</span><span class="s2">&quot;authExpiresAfterMins&quot;</span><span class="p">]</span>
+<span class="go">15</span>
+</pre></div>
+</div>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="wspy.AuthConfig.auth_expires_after_mins">
+<span class="sig-name descname"><span class="pre">auth_expires_after_mins</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#wspy.AuthConfig.auth_expires_after_mins" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="wspy.AuthConfig.auth_script_command">
+<span class="sig-name descname"><span class="pre">auth_script_command</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">''</span></em><a class="headerlink" href="#wspy.AuthConfig.auth_script_command" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.AuthConfig.from_json">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">from_json</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Self</span></span></span><a class="headerlink" href="#wspy.AuthConfig.from_json" title="Link to this definition"></a></dt>
+<dd><p>Hydrate configuration from a profile fragment.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.AuthConfig.skeleton">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">skeleton</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="wspy.utils.html#wspy.utils.profile.AuthConfig" title="wspy.utils.profile.AuthConfig"><span class="pre">AuthConfig</span></a></span></span><a class="headerlink" href="#wspy.AuthConfig.skeleton" title="Link to this definition"></a></dt>
+<dd><p>Return a config object with empty defaults.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.AuthConfig.to_dict">
+<span class="sig-name descname"><span class="pre">to_dict</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#wspy.AuthConfig.to_dict" title="Link to this definition"></a></dt>
+<dd><p>Serialize the configuration using profile field names.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="wspy.AuthToken">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">wspy.</span></span><span class="sig-name descname"><span class="pre">AuthToken</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">displayName</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wspy.AuthToken" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Encapsulates a single authentication token.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>value</strong> (<em>str</em>) – Opaque token string stored in the profile.</p></li>
+<li><p><strong>displayName</strong> (<em>str</em>) – Friendly label that helps operators identify tokens.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.utils.profile</span><span class="w"> </span><span class="kn">import</span> <span class="n">AuthToken</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">token</span> <span class="o">=</span> <span class="n">AuthToken</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="s2">&quot;secret&quot;</span><span class="p">,</span> <span class="n">displayName</span><span class="o">=</span><span class="s2">&quot;Primary client secret&quot;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">token</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()[</span><span class="s2">&quot;value&quot;</span><span class="p">]</span>
+<span class="go">&#39;secret&#39;</span>
+</pre></div>
+</div>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="wspy.AuthToken.displayName">
+<span class="sig-name descname"><span class="pre">displayName</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">''</span></em><a class="headerlink" href="#wspy.AuthToken.displayName" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.AuthToken.from_json">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">from_json</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">d</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Self</span></span></span><a class="headerlink" href="#wspy.AuthToken.from_json" title="Link to this definition"></a></dt>
+<dd><p>Hydrate a token from a dictionary produced by <a class="reference internal" href="#wspy.AuthToken.to_dict" title="wspy.AuthToken.to_dict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_dict()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.AuthToken.skeleton">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">skeleton</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Self</span></span></span><a class="headerlink" href="#wspy.AuthToken.skeleton" title="Link to this definition"></a></dt>
+<dd><p>Return an empty token ready for incremental population.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.AuthToken.to_dict">
+<span class="sig-name descname"><span class="pre">to_dict</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#wspy.AuthToken.to_dict" title="Link to this definition"></a></dt>
+<dd><p>Return a JSON-serializable representation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Mapping with <code class="docutils literal notranslate"><span class="pre">value</span></code> and <code class="docutils literal notranslate"><span class="pre">displayName</span></code> keys.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict[str, Any]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="wspy.AuthToken.value">
+<span class="sig-name descname"><span class="pre">value</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">''</span></em><a class="headerlink" href="#wspy.AuthToken.value" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="wspy.AuthTokens">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">wspy.</span></span><span class="sig-name descname"><span class="pre">AuthTokens</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">tokens</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="wspy.utils.html#wspy.utils.profile.AuthToken" title="wspy.utils.profile.AuthToken"><span class="pre">AuthToken</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wspy.AuthTokens" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Manage the set of optional authentication tokens.</p>
+<p>The container normalizes token names to <a class="reference internal" href="#wspy.TokenName" title="wspy.TokenName"><code class="xref py py-class docutils literal notranslate"><span class="pre">TokenName</span></code></a> instances and
+guarantees that all slots always exist, even if they are empty.</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.utils.profile</span><span class="w"> </span><span class="kn">import</span> <span class="n">AuthTokens</span><span class="p">,</span> <span class="n">TokenName</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tokens</span> <span class="o">=</span> <span class="n">AuthTokens</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_</span> <span class="o">=</span> <span class="n">tokens</span><span class="o">.</span><span class="n">update_token</span><span class="p">(</span><span class="n">TokenName</span><span class="o">.</span><span class="n">TOKEN_1</span><span class="p">,</span> <span class="s2">&quot;abc&quot;</span><span class="p">,</span> <span class="s2">&quot;Primary token&quot;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tokens</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()[</span><span class="s2">&quot;token_1&quot;</span><span class="p">][</span><span class="s2">&quot;displayName&quot;</span><span class="p">]</span>
+<span class="go">&#39;Primary token&#39;</span>
+</pre></div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.AuthTokens.from_json">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">from_json</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Self</span></span></span><a class="headerlink" href="#wspy.AuthTokens.from_json" title="Link to this definition"></a></dt>
+<dd><p>Create tokens from a profile fragment.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>config</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>) – Mapping produced by <a class="reference internal" href="#wspy.AuthTokens.to_dict" title="wspy.AuthTokens.to_dict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_dict()</span></code></a>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Container with hydrated <a class="reference internal" href="#wspy.AuthToken" title="wspy.AuthToken"><code class="xref py py-class docutils literal notranslate"><span class="pre">AuthToken</span></code></a> instances.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#wspy.AuthTokens" title="wspy.AuthTokens">AuthTokens</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.AuthTokens.items">
+<span class="sig-name descname"><span class="pre">items</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Generator</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="wspy.utils.html#wspy.utils.profile.AuthToken" title="wspy.utils.profile.AuthToken"><span class="pre">AuthToken</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#wspy.AuthTokens.items" title="Link to this definition"></a></dt>
+<dd><p>Yield <code class="docutils literal notranslate"><span class="pre">(TokenName,</span> <span class="pre">AuthToken)</span></code> pairs for all slots.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.AuthTokens.skeleton">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">skeleton</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="wspy.utils.html#wspy.utils.profile.AuthTokens" title="wspy.utils.profile.AuthTokens"><span class="pre">AuthTokens</span></a></span></span><a class="headerlink" href="#wspy.AuthTokens.skeleton" title="Link to this definition"></a></dt>
+<dd><p>Return a container with three empty token slots.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.AuthTokens.to_dict">
+<span class="sig-name descname"><span class="pre">to_dict</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#wspy.AuthTokens.to_dict" title="Link to this definition"></a></dt>
+<dd><p>Serialize all tokens using profile field names.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.AuthTokens.update_token">
+<span class="sig-name descname"><span class="pre">update_token</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">token_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="wspy.utils.html#wspy.utils.profile.TokenName" title="wspy.utils.profile.TokenName"><span class="pre">TokenName</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">displayName</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Self</span></span></span><a class="headerlink" href="#wspy.AuthTokens.update_token" title="Link to this definition"></a></dt>
+<dd><p>Replace a specific token.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>token_name</strong> (<a class="reference internal" href="#wspy.TokenName" title="wspy.TokenName"><em>TokenName</em></a>) – Slot identifier to update.</p></li>
+<li><p><strong>value</strong> (<em>str</em>) – New token payload.</p></li>
+<li><p><strong>displayName</strong> (<em>str</em>) – Friendly label for the UI.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Self to support fluent chaining.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#wspy.AuthTokens" title="wspy.AuthTokens">AuthTokens</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="wspy.DPAPIEncrypt">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">wspy.</span></span><span class="sig-name descname"><span class="pre">DPAPIEncrypt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">red_install_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Path</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'C:\\Program</span> <span class="pre">Files\\Wherescape\\RED'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wspy.DPAPIEncrypt" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="wspy.utils.html#wspy.utils.encrypt.BaseEncryptUtility" title="wspy.utils.encrypt.BaseEncryptUtility"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseEncryptUtility</span></code></a></p>
+<p>DPAPI-based encryption utility for Windows systems only.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>red_install_dir</strong> (<em>str</em><em> | </em><em>Path</em><em>, </em><em>optional</em>) – WhereScape RED installation directory that contains <code class="docutils literal notranslate"><span class="pre">jre</span></code> and the
+<code class="docutils literal notranslate"><span class="pre">Standalone/encryption-util.jar</span></code> helper. Defaults to the standard
+<code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\Wherescape\RED</span></code> path.</p></li>
+<li><p><strong>warning::</strong> (<em>..</em>) – This helper requires Windows. Instantiating on other platforms raises
+<code class="xref py py-class docutils literal notranslate"><span class="pre">NotImplementedError</span></code> immediately to avoid confusing fallbacks.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.DPAPIEncrypt.decrypt">
+<span class="sig-name descname"><span class="pre">decrypt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bytes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'utf-8'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bytes</span></span></span><a class="headerlink" href="#wspy.DPAPIEncrypt.decrypt" title="Link to this definition"></a></dt>
+<dd><p>Decrypt ciphertext bytes using the RED DPAPI Java helper.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<em>bytes</em>) – DPAPI ciphertext previously generated by RED tooling.</p></li>
+<li><p><strong>encoding</strong> (<em>str</em><em>, </em><em>optional</em>) – Encoding used to decode the ciphertext prior to submission and
+encode the plaintext response. Defaults to <code class="docutils literal notranslate"><span class="pre">&quot;utf-8&quot;</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Recovered plaintext with surrounding whitespace removed.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bytes</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.DPAPIEncrypt.encrypt">
+<span class="sig-name descname"><span class="pre">encrypt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bytes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'utf-8'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bytes</span></span></span><a class="headerlink" href="#wspy.DPAPIEncrypt.encrypt" title="Link to this definition"></a></dt>
+<dd><p>Encrypt plaintext bytes using the RED DPAPI Java helper.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<em>bytes</em>) – Bytes-like payload (commonly UTF-8 encoded strings).</p></li>
+<li><p><strong>encoding</strong> (<em>str</em><em>, </em><em>optional</em>) – Text encoding used to decode the plaintext and encode the response.
+Defaults to <code class="docutils literal notranslate"><span class="pre">&quot;utf-8&quot;</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Ciphertext emitted by the Java utility, stripped of whitespace.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bytes</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="wspy.DefaultEncrypt">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">wspy.</span></span><span class="sig-name descname"><span class="pre">DefaultEncrypt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">signing_token</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bytes</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">token_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Literal</span><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'raw'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'env'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'password'</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'password'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">salt</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bytes</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'utf-8'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wspy.DefaultEncrypt" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="wspy.utils.html#wspy.utils.encrypt.BaseEncryptUtility" title="wspy.utils.encrypt.BaseEncryptUtility"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseEncryptUtility</span></code></a></p>
+<p>Fernet-backed encryptor for RED secrets on non-Windows hosts.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>signing_token</strong> (<em>bytes</em><em> | </em><em>str</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Token material used to derive the signing key. When <code class="docutils literal notranslate"><span class="pre">None</span></code> a
+machine-identifier-derived key is generated, so ciphertext can only be
+decrypted on the same host.</p></li>
+<li><p><strong>token_type</strong> (<em>SigningTokenType</em><em>, </em><em>optional</em>) – How to interpret <code class="docutils literal notranslate"><span class="pre">signing_token</span></code>. <code class="docutils literal notranslate"><span class="pre">&quot;password&quot;</span></code> derives a key via
+Scrypt, <code class="docutils literal notranslate"><span class="pre">&quot;env&quot;</span></code> reads the value from an environment variable, and
+<code class="docutils literal notranslate"><span class="pre">&quot;raw&quot;</span></code> treats the supplied bytes as already base64-safe.</p></li>
+<li><p><strong>salt</strong> (<em>bytes</em><em> | </em><em>str</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Salt applied when <code class="docutils literal notranslate"><span class="pre">token_type</span></code> is <code class="docutils literal notranslate"><span class="pre">&quot;password&quot;</span></code>. If omitted, an
+empty salt is used for compatibility with existing RED exports.</p></li>
+<li><p><strong>encoding</strong> (<em>str</em><em>, </em><em>optional</em>) – Character encoding applied when string inputs must become bytes.
+Defaults to <code class="docutils literal notranslate"><span class="pre">&quot;utf-8&quot;</span></code>.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<ul class="simple">
+<li><p>Output is always a URL-safe base64 Fernet token.</p></li>
+<li><p>Passing <code class="docutils literal notranslate"><span class="pre">signing_token=None</span></code> yields an ephemeral key derived from the
+local machine identifier; encrypted bytes will not decrypt elsewhere.</p></li>
+<li><p><code class="xref py py-class docutils literal notranslate"><span class="pre">InvalidTokenType</span></code> is raised when <code class="docutils literal notranslate"><span class="pre">token_type</span></code> is not <code class="docutils literal notranslate"><span class="pre">raw</span></code>,
+<code class="docutils literal notranslate"><span class="pre">env</span></code>, or <code class="docutils literal notranslate"><span class="pre">password</span></code>.</p></li>
+</ul>
+<p class="rubric">Examples</p>
+<p>Reading the key from an environment variable:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy</span><span class="w"> </span><span class="kn">import</span> <span class="n">DefaultEncrypt</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">&#39;WS_ENCRYPT_SECRET&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s1">&#39;env-secret&#39;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">env_enc</span> <span class="o">=</span> <span class="n">DefaultEncrypt</span><span class="p">(</span><span class="n">signing_token</span><span class="o">=</span><span class="s1">&#39;WS_ENCRYPT_SECRET&#39;</span><span class="p">,</span> <span class="n">token_type</span><span class="o">=</span><span class="s1">&#39;env&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">env_enc</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">env_enc</span><span class="o">.</span><span class="n">encrypt</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;payload&#39;</span><span class="p">))</span>
+<span class="go">b&#39;payload&#39;</span>
+</pre></div>
+</div>
+<p>Deriving from a password and salt:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">pwd_enc</span> <span class="o">=</span> <span class="n">DefaultEncrypt</span><span class="p">(</span><span class="n">signing_token</span><span class="o">=</span><span class="s1">&#39;passphrase&#39;</span><span class="p">,</span> <span class="n">token_type</span><span class="o">=</span><span class="s1">&#39;password&#39;</span><span class="p">,</span> <span class="n">salt</span><span class="o">=</span><span class="sa">b</span><span class="s1">&#39;pepper&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">pwd_enc</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">pwd_enc</span><span class="o">.</span><span class="n">encrypt</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;payload&#39;</span><span class="p">))</span>
+<span class="go">b&#39;payload&#39;</span>
+</pre></div>
+</div>
+<p>Treating a raw byte token as the key material:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">raw_enc</span> <span class="o">=</span> <span class="n">DefaultEncrypt</span><span class="p">(</span><span class="n">signing_token</span><span class="o">=</span><span class="sa">b</span><span class="s1">&#39;raw-key-bytes&#39;</span><span class="p">,</span> <span class="n">token_type</span><span class="o">=</span><span class="s1">&#39;raw&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">raw_enc</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">raw_enc</span><span class="o">.</span><span class="n">encrypt</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;payload&#39;</span><span class="p">))</span>
+<span class="go">b&#39;payload&#39;</span>
+</pre></div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.DefaultEncrypt.decrypt">
+<span class="sig-name descname"><span class="pre">decrypt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bytes</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bytes</span></span></span><a class="headerlink" href="#wspy.DefaultEncrypt.decrypt" title="Link to this definition"></a></dt>
+<dd><p>Decrypt Fernet ciphertext previously produced by <a class="reference internal" href="#wspy.DefaultEncrypt.encrypt" title="wspy.DefaultEncrypt.encrypt"><code class="xref py py-meth docutils literal notranslate"><span class="pre">encrypt()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>data</strong> (<em>bytes</em>) – Ciphertext emitted by <a class="reference internal" href="#wspy.DefaultEncrypt.encrypt" title="wspy.DefaultEncrypt.encrypt"><code class="xref py py-meth docutils literal notranslate"><span class="pre">encrypt()</span></code></a> or compatible Fernet
+producer.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Original plaintext payload.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bytes</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.DefaultEncrypt.encrypt">
+<span class="sig-name descname"><span class="pre">encrypt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bytes</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bytes</span></span></span><a class="headerlink" href="#wspy.DefaultEncrypt.encrypt" title="Link to this definition"></a></dt>
+<dd><p>Encrypt plaintext bytes using the derived Fernet key.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>data</strong> (<em>bytes</em>) – Plaintext payload to protect.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>URL-safe base64 encoded ciphertext.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bytes</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="wspy.ExecutionContext">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">wspy.</span></span><span class="sig-name descname"><span class="pre">ExecutionContext</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wspy.ExecutionContext" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">IntEnum</span></code></p>
+<p>Represent the current runtime environment.</p>
+<p class="rubric">Examples</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.utils.context</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExecutionContext</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ExecutionContext</span><span class="o">.</span><span class="n">LOCAL</span><span class="o">.</span><span class="n">value</span>
+<span class="go">2</span>
+</pre></div>
+</div>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="wspy.ExecutionContext.LOCAL">
+<span class="sig-name descname"><span class="pre">LOCAL</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></em><a class="headerlink" href="#wspy.ExecutionContext.LOCAL" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="wspy.ExecutionContext.RED_INTERACTIVE">
+<span class="sig-name descname"><span class="pre">RED_INTERACTIVE</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#wspy.ExecutionContext.RED_INTERACTIVE" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="wspy.ExecutionContext.RED_SCHEDULER">
+<span class="sig-name descname"><span class="pre">RED_SCHEDULER</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></em><a class="headerlink" href="#wspy.ExecutionContext.RED_SCHEDULER" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="wspy.Parameter">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">wspy.</span></span><span class="sig-name descname"><span class="pre">Parameter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p_value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p_comment</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wspy.Parameter" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Represent a RED parameter record.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>p_value</strong> (<em>str</em>) – Stored parameter value.</p></li>
+<li><p><strong>p_comment</strong> (<em>str</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Optional human-friendly note that accompanies the parameter.</p></li>
+<li><p><strong>name</strong> (<em>str</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Name of the parameter when known (required for writes).</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.database.parameters</span><span class="w"> </span><span class="kn">import</span> <span class="n">Parameter</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Parameter</span><span class="p">(</span><span class="s2">&quot;123&quot;</span><span class="p">,</span> <span class="n">p_comment</span><span class="o">=</span><span class="s2">&quot;batch id&quot;</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;BATCH_ID&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">name</span>
+<span class="go">&#39;BATCH_ID&#39;</span>
+</pre></div>
+</div>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="wspy.Parameter.name">
+<span class="sig-name descname"><span class="pre">name</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#wspy.Parameter.name" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="wspy.Parameter.p_comment">
+<span class="sig-name descname"><span class="pre">p_comment</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#wspy.Parameter.p_comment" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="wspy.Parameter.p_value">
+<span class="sig-name descname"><span class="pre">p_value</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#wspy.Parameter.p_value" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="wspy.ProfileManager">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">wspy.</span></span><span class="sig-name descname"><span class="pre">ProfileManager</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">profile_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dry_run</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">format_json</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sort_keys</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wspy.ProfileManager" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Context manager for safely editing WhereScape profile files.</p>
+<p>The manager deserializes <code class="xref py py-class docutils literal notranslate"><span class="pre">Config</span></code>, exposes it through <a class="reference internal" href="#wspy.ProfileManager.root" title="wspy.ProfileManager.root"><code class="xref py py-attr docutils literal notranslate"><span class="pre">root</span></code></a>,
+and flushes modifications back to disk on exit unless <code class="docutils literal notranslate"><span class="pre">dry_run</span></code> is set.
+It also tracks the original payload so failures revert the file contents.</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.utils.profile</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProfileManager</span><span class="p">,</span> <span class="n">TokenName</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">tmp_dir</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">profile_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tmp_dir</span><span class="p">)</span> <span class="o">/</span> <span class="s2">&quot;profile.json&quot;</span>
+<span class="gp">... </span>    <span class="n">ProfileManager</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">profile_path</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="k">with</span> <span class="n">ProfileManager</span><span class="p">(</span><span class="n">profile_path</span><span class="p">,</span> <span class="n">dry_run</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">format_json</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">manager</span><span class="p">:</span>
+<span class="gp">... </span>        <span class="n">_</span> <span class="o">=</span> <span class="n">manager</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">auth_tokens</span><span class="o">.</span><span class="n">update_token</span><span class="p">(</span><span class="n">TokenName</span><span class="o">.</span><span class="n">TOKEN_3</span><span class="p">,</span> <span class="s2">&quot;xyz&quot;</span><span class="p">,</span> <span class="s2">&quot;Automation token&quot;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">manager</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">auth_tokens</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()[</span><span class="s2">&quot;token_3&quot;</span><span class="p">][</span><span class="s2">&quot;displayName&quot;</span><span class="p">]</span>
+<span class="go">&#39;Automation token&#39;</span>
+</pre></div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.ProfileManager.empty">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">empty</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">profile_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">format_json</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wspy.ProfileManager.empty" title="Link to this definition"></a></dt>
+<dd><p>Create a blank profile file on disk.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>profile_path</strong> (<em>str</em>) – Destination path for the new profile.</p></li>
+<li><p><strong>format_json</strong> (<em>bool</em>) – Whether to pretty print the JSON skeleton.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.ProfileManager.flush">
+<span class="sig-name descname"><span class="pre">flush</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#wspy.ProfileManager.flush" title="Link to this definition"></a></dt>
+<dd><p>Write the profile to disk or log it when <code class="docutils literal notranslate"><span class="pre">dry_run</span></code> is set.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>OSError</strong> – When writing to disk fails even after rollback.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.ProfileManager.refresh">
+<span class="sig-name descname"><span class="pre">refresh</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#wspy.ProfileManager.refresh" title="Link to this definition"></a></dt>
+<dd><p>Reload the profile from disk, discarding in-memory changes.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="wspy.ProfileManager.root">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">root</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="wspy.utils.html#wspy.utils.profile.Config" title="wspy.utils.profile.Config"><span class="pre">Config</span></a></em><a class="headerlink" href="#wspy.ProfileManager.root" title="Link to this definition"></a></dt>
+<dd><p>Expose the mutable <code class="xref py py-class docutils literal notranslate"><span class="pre">Config</span></code> tree.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="wspy.RedLogger">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">wspy.</span></span><span class="sig-name descname"><span class="pre">RedLogger</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">redirect_all_output</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_exceptions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">disable_format</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wspy.RedLogger" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Provide a RED-compatible logging facade.</p>
+<p>The logger configures Loguru with a JSON sink, intercepts the standard
+logging module, captures warnings, and reroutes stdout/stderr so that
+any output conforms to RED expectations.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">trace</span></code> emits TRACE-level messages.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">debug</span></code> emits DEBUG-level messages.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">info</span></code> emits INFO-level messages.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">warning</span></code> emits WARNING-level messages.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">error</span></code> emits ERROR-level messages.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">critical</span></code> emits CRITICAL-level messages.</p></li>
+</ul>
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.RedLogger.disable_format">
+<span class="sig-name descname"><span class="pre">disable_format</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#wspy.RedLogger.disable_format" title="Link to this definition"></a></dt>
+<dd><p>Force plain-text output for debugging purposes.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.RedLogger.enable_format">
+<span class="sig-name descname"><span class="pre">enable_format</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#wspy.RedLogger.enable_format" title="Link to this definition"></a></dt>
+<dd><p>Re-enable JSON formatting after <a class="reference internal" href="#wspy.RedLogger.disable_format" title="wspy.RedLogger.disable_format"><code class="xref py py-meth docutils literal notranslate"><span class="pre">disable_format()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.RedLogger.flush">
+<span class="sig-name descname"><span class="pre">flush</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#wspy.RedLogger.flush" title="Link to this definition"></a></dt>
+<dd><p>Flush buffered output (no-op).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="wspy.RedLogger.is_redirected">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">is_redirected</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></em><a class="headerlink" href="#wspy.RedLogger.is_redirected" title="Link to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">True</span></code> when stdout/stderr have been redirected.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.RedLogger.level">
+<span class="sig-name descname"><span class="pre">level</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#wspy.RedLogger.level" title="Link to this definition"></a></dt>
+<dd><p>Raise or lower the minimum severity.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>level</strong> (<em>str</em>) – Desired log level. Must be one of <code class="docutils literal notranslate"><span class="pre">TRACE</span></code>, <code class="docutils literal notranslate"><span class="pre">DEBUG</span></code>, <code class="docutils literal notranslate"><span class="pre">INFO</span></code>,
+<code class="docutils literal notranslate"><span class="pre">WARNING</span></code>, <code class="docutils literal notranslate"><span class="pre">ERROR</span></code>, or <code class="docutils literal notranslate"><span class="pre">CRITICAL</span></code>.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If the provided level is not recognized by Loguru.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.utils.log</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_logger</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">logger</span><span class="o">.</span><span class="n">level</span><span class="p">(</span><span class="s2">&quot;DEBUG&quot;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">&quot;debug visible&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.RedLogger.log_to_a_file">
+<span class="sig-name descname"><span class="pre">log_to_a_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">log_file</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Path</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#wspy.RedLogger.log_to_a_file" title="Link to this definition"></a></dt>
+<dd><p>Mirror log output to an additional file sink.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>log_file</strong> (<em>str</em><em> | </em><em>Path</em>) – Path of the destination file. Any extra <code class="docutils literal notranslate"><span class="pre">*args</span></code>/<code class="docutils literal notranslate"><span class="pre">**kwargs</span></code> are
+passed directly to <code class="xref py py-func docutils literal notranslate"><span class="pre">loguru.logger.add()</span></code>.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.utils.log</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_logger</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tmp</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">gettempdir</span><span class="p">())</span> <span class="o">/</span> <span class="s2">&quot;wspy_log_test.txt&quot;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">logger</span><span class="o">.</span><span class="n">log_to_a_file</span><span class="p">(</span><span class="n">tmp</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="s2">&quot;INFO&quot;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;File mirror&quot;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">tmp</span><span class="p">,</span> <span class="s2">&quot;r&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">lines</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">readlines</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tmp</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">missing_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.RedLogger.redirect_restore">
+<span class="sig-name descname"><span class="pre">redirect_restore</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#wspy.RedLogger.redirect_restore" title="Link to this definition"></a></dt>
+<dd><p>Restore the original stdout/stderr streams.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.RedLogger.redirect_stdout_stderr">
+<span class="sig-name descname"><span class="pre">redirect_stdout_stderr</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#wspy.RedLogger.redirect_stdout_stderr" title="Link to this definition"></a></dt>
+<dd><p>Hijack stdout/stderr so prints and warnings become JSON logs.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.RedLogger.redirected">
+<span class="sig-name descname"><span class="pre">redirected</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#wspy.RedLogger.redirected" title="Link to this definition"></a></dt>
+<dd><p>Temporarily route stdout/stderr through the logger.</p>
+<p>This context manager is a convenient wrapper around
+<a class="reference internal" href="#wspy.RedLogger.redirect_stdout_stderr" title="wspy.RedLogger.redirect_stdout_stderr"><code class="xref py py-meth docutils literal notranslate"><span class="pre">redirect_stdout_stderr()</span></code></a> and <a class="reference internal" href="#wspy.RedLogger.redirect_restore" title="wspy.RedLogger.redirect_restore"><code class="xref py py-meth docutils literal notranslate"><span class="pre">redirect_restore()</span></code></a>.</p>
+<p class="rubric">Examples</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.utils.log</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_logger</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">logger</span><span class="o">.</span><span class="n">level</span><span class="p">(</span><span class="s2">&quot;INFO&quot;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">logger</span><span class="o">.</span><span class="n">redirected</span><span class="p">():</span>
+<span class="gp">... </span>    <span class="n">resp</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;https://icanhazip.com&quot;</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">resp</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;redirected message&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.RedLogger.set_log_level">
+<span class="sig-name descname"><span class="pre">set_log_level</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#wspy.RedLogger.set_log_level" title="Link to this definition"></a></dt>
+<dd><p>Alias for <code class="docutils literal notranslate"><span class="pre">level</span></code> to maintain compatibility.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>level</strong> (<em>str</em>) – Desired log level. Must be one of <code class="docutils literal notranslate"><span class="pre">TRACE</span></code>, <code class="docutils literal notranslate"><span class="pre">DEBUG</span></code>, <code class="docutils literal notranslate"><span class="pre">INFO</span></code>,
+<code class="docutils literal notranslate"><span class="pre">WARNING</span></code>, <code class="docutils literal notranslate"><span class="pre">ERROR</span></code>, or <code class="docutils literal notranslate"><span class="pre">CRITICAL</span></code>.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – The provided level is not recognized by Loguru.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.RedLogger.write">
+<span class="sig-name descname"><span class="pre">write</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buf</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wspy.RedLogger.write" title="Link to this definition"></a></dt>
+<dd><p>Implement a file-like <code class="docutils literal notranslate"><span class="pre">write</span></code> for stdout redirection.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>buf</strong> (<em>str</em>) – Buffered content to log. Empty strings are ignored.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="wspy.SyncMetaRepo">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">wspy.</span></span><span class="sig-name descname"><span class="pre">SyncMetaRepo</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">odbc_dns</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">extra_conn_args</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wspy.SyncMetaRepo" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="wspy.database.html#wspy.database.sync.SyncBaseDB" title="wspy.database.sync.SyncBaseDB"><code class="xref py py-class docutils literal notranslate"><span class="pre">SyncBaseDB</span></code></a></p>
+<p>Database repository for metadata synchronization.</p>
+<p>The constructor performs DSN discovery first, then consults standard libpq
+environment variables. This mirrors the behavior of RED clients while
+keeping Python callers configuration-light.</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="wspy.SyncMetaRepo.param">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">param</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Parameters</span></em><a class="headerlink" href="#wspy.SyncMetaRepo.param" title="Link to this definition"></a></dt>
+<dd><p>alias for SyncBaseDB.parameters</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="wspy.SyncMetaRepo.parameters">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">parameters</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Parameters</span></em><a class="headerlink" href="#wspy.SyncMetaRepo.parameters" title="Link to this definition"></a></dt>
+<dd><p>Return a <code class="xref py py-class docutils literal notranslate"><span class="pre">Parameters</span></code> helper for interacting with RED.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Lazily constructed helper bound to the shared connection.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>Parameters</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="wspy.TokenName">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">wspy.</span></span><span class="sig-name descname"><span class="pre">TokenName</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wspy.TokenName" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">StrEnum</span></code></p>
+<p>Canonical authentication token identifiers.</p>
+<p>The enum exposes stable keys used throughout WhereScape profile files, so
+downstream code does not need to hard-code string literals.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>TOKEN_1</strong> (<em>str</em>) – First token slot identifier.</p></li>
+<li><p><strong>TOKEN_2</strong> (<em>str</em>) – Second token slot identifier.</p></li>
+<li><p><strong>TOKEN_3</strong> (<em>str</em>) – Third token slot identifier.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.utils.profile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TokenName</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">TokenName</span><span class="o">.</span><span class="n">TOKEN_1</span><span class="o">.</span><span class="n">value</span>
+<span class="go">&#39;token_1&#39;</span>
+</pre></div>
+</div>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="wspy.TokenName.TOKEN_1">
+<span class="sig-name descname"><span class="pre">TOKEN_1</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'token_1'</span></em><a class="headerlink" href="#wspy.TokenName.TOKEN_1" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="wspy.TokenName.TOKEN_2">
+<span class="sig-name descname"><span class="pre">TOKEN_2</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'token_2'</span></em><a class="headerlink" href="#wspy.TokenName.TOKEN_2" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="wspy.TokenName.TOKEN_3">
+<span class="sig-name descname"><span class="pre">TOKEN_3</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'token_3'</span></em><a class="headerlink" href="#wspy.TokenName.TOKEN_3" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="wspy.get_logger">
+<span class="sig-prename descclassname"><span class="pre">wspy.</span></span><span class="sig-name descname"><span class="pre">get_logger</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'WARNING'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">disable_format</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="wspy.utils.html#wspy.utils.log.RedLogger" title="wspy.utils.log.RedLogger"><span class="pre">RedLogger</span></a></span></span><a class="headerlink" href="#wspy.get_logger" title="Link to this definition"></a></dt>
+<dd><p>Return the process-wide <a class="reference internal" href="#wspy.RedLogger" title="wspy.RedLogger"><code class="xref py py-class docutils literal notranslate"><span class="pre">RedLogger</span></code></a> instance.</p>
+<p>&lt;FOR AI&gt;
+add note that arguments to this function will only be applicable
+on the first time this function is called, because this function caches
+the logger instance, and lazily loads it. Any future changes to formatting and levels must be done
+with their separate methods.</p>
+<p>RedLogger.disable/enable_format()
+RedLogger.set_log_level(…)
+&lt;/FOR AI&gt;</p>
+<p class="rubric">Examples</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.utils.log</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_logger</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">get_logger</span><span class="p">()</span> <span class="ow">is</span> <span class="n">get_logger</span><span class="p">()</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</dd></dl>
+
 </section>
 </section>
 

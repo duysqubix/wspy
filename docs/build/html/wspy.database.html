@@ -51,7 +51,7 @@
 <li class="toctree-l4"><a class="reference internal" href="wspy.utils.html">wspy.utils package</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="wspy.html#module-contents">Module contents</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wspy.html#module-wspy">Module contents</a></li>
 </ul>
 </li>
 </ul>
@@ -89,14 +89,140 @@
 <section id="submodules">
 <h2>Submodules<a class="headerlink" href="#submodules" title="Link to this heading"></a></h2>
 </section>
-<section id="wspy-database-auth-module">
-<h2>wspy.database.auth module<a class="headerlink" href="#wspy-database-auth-module" title="Link to this heading"></a></h2>
+<section id="module-wspy.database.auth">
+<span id="wspy-database-auth-module"></span><h2>wspy.database.auth module<a class="headerlink" href="#module-wspy.database.auth" title="Link to this heading"></a></h2>
+<p>Authentication utilities for connecting to RED Meta Repositories.</p>
+<section id="overview">
+<h3>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h3>
+<p>The <a class="reference internal" href="#module-wspy.database.auth" title="wspy.database.auth"><code class="xref py py-mod docutils literal notranslate"><span class="pre">wspy.database.auth</span></code></a> module centralizes WhereScape-friendly auth
+helpers. Each helper encapsulates a distinct strategy—browser-based OAuth,
+client secrets, native tokens—so downstream code can import a stable API. The
+current implementation focuses on Azure Entra interactive flows via MSAL.</p>
+<p class="rubric">Examples</p>
+<p>Round-tripping cache payloads:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.database.auth</span><span class="w"> </span><span class="kn">import</span> <span class="n">PersistedTokenCache</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">cache</span> <span class="o">=</span> <span class="n">PersistedTokenCache</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">encoded</span> <span class="o">=</span> <span class="n">cache</span><span class="o">.</span><span class="n">_compress_and_encode</span><span class="p">(</span><span class="s1">&#39;{&quot;token&quot;: &quot;abc&quot;}&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">cache</span><span class="o">.</span><span class="n">_decode_and_decompress</span><span class="p">(</span><span class="n">encoded</span><span class="p">)</span>
+<span class="go">&#39;{&quot;token&quot;: &quot;abc&quot;}&#39;</span>
+</pre></div>
+</div>
+</section>
+<dl class="py class">
+<dt class="sig sig-object py" id="wspy.database.auth.InteractiveEntraOAuth2">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">wspy.database.auth.</span></span><span class="sig-name descname"><span class="pre">InteractiveEntraOAuth2</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scopes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">token_cache_file</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Path</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">PosixPath('/tmp/.ws-entra-token-cache.bin')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encrypt_cls</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">type</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="wspy.utils.html#wspy.utils.encrypt.BaseEncryptUtility" title="wspy.utils.encrypt.BaseEncryptUtility"><span class="pre">BaseEncryptUtility</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wspy.database.auth.InteractiveEntraOAuth2" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Manage Entra ID OAuth2 tokens backed by a persisted MSAL cache.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>scopes</strong> (<em>str</em>) – Space-delimited scopes requested from Entra ID pipelines.</p></li>
+<li><p><strong>token_cache_file</strong> (<em>Path</em><em>, </em><em>optional</em>) – Location of the serialized MSAL cache on disk. Defaults to a temp-file
+path (<code class="docutils literal notranslate"><span class="pre">&lt;temp&gt;/.ws-entra-token-cache.bin</span></code>).</p></li>
+<li><p><strong>encrypt_cls</strong> (<em>type</em><em>[</em><a class="reference internal" href="wspy.utils.html#wspy.utils.encrypt.BaseEncryptUtility" title="wspy.utils.encrypt.BaseEncryptUtility"><em>BaseEncryptUtility</em></a><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Optional <a class="reference internal" href="wspy.utils.html#wspy.utils.encrypt.BaseEncryptUtility" title="wspy.utils.encrypt.BaseEncryptUtility"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseEncryptUtility</span></code></a> class used to
+encrypt the cache before persisting it to disk.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.database.auth.InteractiveEntraOAuth2.get_token">
+<span class="sig-name descname"><span class="pre">get_token</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">refresh</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">refresh_attempt</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">AccessToken</span></span></span><a class="headerlink" href="#wspy.database.auth.InteractiveEntraOAuth2.get_token" title="Link to this definition"></a></dt>
+<dd><p>Acquire an access token, using persisted or interactive MSAL flows.</p>
+<p>This method tries to retrieve an Azure access token for the configured
+scopes. If a token cache file does not exist or if a refresh is
+requested, an interactive browser login is triggered and the resulting
+credentials are persisted to disk (optionally encrypted). If the cache is
+present, it is deserialized and used for a silent token acquisition; if a
+stored token is invalid or expired, the cache is purged and a new
+interactive login initiated (with a maximum of 2 attempts).</p>
+<dl class="simple">
+<dt>Token cache persistence:</dt><dd><ul class="simple">
+<li><p>The MSAL token cache is serialized, compressed, base64-encoded, and then optionally encrypted.</p></li>
+<li><p>It is stored on disk in JSON format alongside basic account metadata needed to reconstruct
+the necessary MSAL PublicClientApplication and authorities for silent token retrieval.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>refresh</strong> (<em>bool</em><em>, </em><em>optional</em>) – If <code class="docutils literal notranslate"><span class="pre">True</span></code>, forces an interactive browser authentication flow,
+ignoring any existing token cache file (default: <code class="docutils literal notranslate"><span class="pre">False</span></code>).</p></li>
+<li><p><strong>refresh_attempt</strong> (<em>int</em><em>, </em><em>optional</em>) – Internal use only. Tracks recursive refresh attempts to avoid infinite retry loops.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The Azure access token for the configured scopes, with an expiration UTC timestamp.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>azure.core.credentials.AccessToken</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>ValueError</strong> – If no accounts exist in the MSAL cache, or if token retrieval fails after max attempts.</p></li>
+<li><p><strong>Exception</strong> – If the token cache cannot be (de)serialized or any file or encryption error occurs.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<ul class="simple">
+<li><p>Logging is used at DEBUG/INFO/ERROR levels to capture all cache and credential decisions.</p></li>
+<li><p>If a token cannot be silently acquired from cache, this method auto-removes the cache
+and retries an interactive flow (maximum once).</p></li>
+<li><p>Uses MSAL’s <cite>acquire_token_silent_with_error</cite> to surface details if silent acquisition fails.</p></li>
+</ul>
+<p class="rubric">Examples</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.database.auth</span><span class="w"> </span><span class="kn">import</span> <span class="n">InteractiveEntraOAuth2</span>
+<span class="n">auth</span> <span class="o">=</span> <span class="n">InteractiveEntraOAuth2</span><span class="p">(</span><span class="n">scopes</span><span class="o">=</span><span class="s2">&quot;https://database.windows.net/.default&quot;</span><span class="p">)</span>
+<span class="n">token</span> <span class="o">=</span> <span class="n">auth</span><span class="o">.</span><span class="n">get_token</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">token</span><span class="o">.</span><span class="n">token</span><span class="p">)</span>  <span class="c1"># The raw Bearer token</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="wspy.database.auth.PersistedTokenCache">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">wspy.database.auth.</span></span><span class="sig-name descname"><span class="pre">PersistedTokenCache</span></span><a class="headerlink" href="#wspy.database.auth.PersistedTokenCache" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">SerializableTokenCache</span></code></p>
+<p>Serializable token cache that compresses and base64-encodes payloads.</p>
+<p>The default MSAL cache can grow quickly. Compressing the JSON before
+writing it to disk keeps profile artifacts smaller, and base64 encoding
+produces text that travels cleanly across filesystems.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.database.auth.PersistedTokenCache.deserialize">
+<span class="sig-name descname"><span class="pre">deserialize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#wspy.database.auth.PersistedTokenCache.deserialize" title="Link to this definition"></a></dt>
+<dd><p>Restore cache state from a compressed JSON payload.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>state</strong> (<em>str</em>) – Compressed JSON produced by <a class="reference internal" href="#wspy.database.auth.PersistedTokenCache.serialize" title="wspy.database.auth.PersistedTokenCache.serialize"><code class="xref py py-meth docutils literal notranslate"><span class="pre">serialize()</span></code></a>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wspy.database.auth.PersistedTokenCache.serialize">
+<span class="sig-name descname"><span class="pre">serialize</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#wspy.database.auth.PersistedTokenCache.serialize" title="Link to this definition"></a></dt>
+<dd><p>Return a compressed JSON representation of the cache state.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Compressed JSON text suitable for persistence.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
 </section>
 <section id="module-wspy.database.common">
 <span id="wspy-database-common-module"></span><h2>wspy.database.common module<a class="headerlink" href="#module-wspy.database.common" title="Link to this heading"></a></h2>
 <p>Cross-platform helpers for discovering RED database connection settings.</p>
-<section id="overview">
-<h3>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h3>
+<section id="id1">
+<h3>Overview<a class="headerlink" href="#id1" title="Link to this heading"></a></h3>
 <p>The <a class="reference internal" href="#module-wspy.database.common" title="wspy.database.common"><code class="xref py py-mod docutils literal notranslate"><span class="pre">wspy.database.common</span></code></a> module abstracts WhereScape RED connection
 discovery. It can read DSN entries from the Windows registry, parse Linux
 <code class="docutils literal notranslate"><span class="pre">odbc.ini</span></code> files, or fall back to libpq-style environment variables. PGPASS
@@ -365,7 +491,7 @@ config file.</p></li>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
-<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.database.sync</span><span class="w"> </span><span class="kn">import</span> <span class="n">Parameter</span>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.database.parameters</span><span class="w"> </span><span class="kn">import</span> <span class="n">Parameter</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">Parameter</span><span class="p">(</span><span class="s2">&quot;123&quot;</span><span class="p">,</span> <span class="n">p_comment</span><span class="o">=</span><span class="s2">&quot;batch id&quot;</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;BATCH_ID&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">name</span>
 <span class="go">&#39;BATCH_ID&#39;</span>
 </pre></div>
@@ -384,60 +510,6 @@ config file.</p></li>
 <dt class="sig sig-object py" id="wspy.database.parameters.Parameter.p_value">
 <span class="sig-name descname"><span class="pre">p_value</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#wspy.database.parameters.Parameter.p_value" title="Link to this definition"></a></dt>
 <dd></dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="wspy.database.parameters.Parameters">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">wspy.database.parameters.</span></span><span class="sig-name descname"><span class="pre">Parameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">db_conn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Connection</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wspy.database.parameters.Parameters" title="Link to this definition"></a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
-<p>Handles reading and writing parameters from/to the database.</p>
-<p class="rubric">Notes</p>
-<p>Instances keep a lightweight in-memory cache keyed by parameter name. Use
-<code class="docutils literal notranslate"><span class="pre">refresh=True</span></code> on <a class="reference internal" href="#wspy.database.parameters.Parameters.get" title="wspy.database.parameters.Parameters.get"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get()</span></code></a> when you need to bypass that cache and
-force a database read.</p>
-<dl class="py method">
-<dt class="sig sig-object py" id="wspy.database.parameters.Parameters.get">
-<span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">var_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="#wspy.database.parameters.Parameter" title="wspy.database.parameters.Parameter"><span class="pre">Parameter</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">refresh</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#wspy.database.parameters.Parameter" title="wspy.database.parameters.Parameter"><span class="pre">Parameter</span></a></span></span><a class="headerlink" href="#wspy.database.parameters.Parameters.get" title="Link to this definition"></a></dt>
-<dd><p>Retrieve a parameter from the database or cache.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>var_name</strong> (<em>str</em><em> | </em><a class="reference internal" href="#wspy.database.parameters.Parameter" title="wspy.database.parameters.Parameter"><em>Parameter</em></a>) – Parameter name or object (the <code class="docutils literal notranslate"><span class="pre">name</span></code> attribute is inspected).</p></li>
-<li><p><strong>refresh</strong> (<em>bool</em><em>, </em><em>optional</em>) – Force a round-trip to the database even if cached.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Result populated with <code class="docutils literal notranslate"><span class="pre">p_value</span></code> and <code class="docutils literal notranslate"><span class="pre">p_comment</span></code>.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#wspy.database.parameters.Parameter" title="wspy.database.parameters.Parameter">Parameter</a></p>
-</dd>
-<dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>ValueError</strong> – If the parameter is missing or not found in RED.</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="wspy.database.parameters.Parameters.set">
-<span class="sig-name descname"><span class="pre">set</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#wspy.database.parameters.Parameter" title="wspy.database.parameters.Parameter"><span class="pre">Parameter</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#wspy.database.parameters.ProcResult" title="wspy.database.parameters.ProcResult"><span class="pre">ProcResult</span></a></span></span><a class="headerlink" href="#wspy.database.parameters.Parameters.set" title="Link to this definition"></a></dt>
-<dd><p>Persist a parameter value in the database.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>parameter</strong> (<a class="reference internal" href="#wspy.database.parameters.Parameter" title="wspy.database.parameters.Parameter"><em>Parameter</em></a>) – Record to write via <code class="docutils literal notranslate"><span class="pre">red.wsparameterwrite</span></code>.</p>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Outcome reported by the stored procedure.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#wspy.database.parameters.ProcResult" title="wspy.database.parameters.ProcResult">ProcResult</a></p>
-</dd>
-<dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>ValueError</strong> – If the parameter name is missing or RED signals an error.</p>
-</dd>
-</dl>
-</dd></dl>
 
 </dd></dl>
 
@@ -487,8 +559,8 @@ force a database read.</p>
 <section id="module-wspy.database.sync">
 <span id="wspy-database-sync-module"></span><h2>wspy.database.sync module<a class="headerlink" href="#module-wspy.database.sync" title="Link to this heading"></a></h2>
 <p>Database utilities for parameter and metadata management.</p>
-<section id="id1">
-<h3>Overview<a class="headerlink" href="#id1" title="Link to this heading"></a></h3>
+<section id="id2">
+<h3>Overview<a class="headerlink" href="#id2" title="Link to this heading"></a></h3>
 <p>The <a class="reference internal" href="#module-wspy.database.sync" title="wspy.database.sync"><code class="xref py py-mod docutils literal notranslate"><span class="pre">wspy.database.sync</span></code></a> module orchestrates connections to the RED Meta
 Repository, handles parameter CRUD operations, and runs ad-hoc queries. It
 searches for DSN definitions first (registry or <code class="docutils literal notranslate"><span class="pre">odbc.ini</span></code>), then falls back
@@ -506,13 +578,13 @@ for consistent comparisons.</p></li>
 </ul>
 <p class="rubric">Examples</p>
 <p>Working with <code class="xref py py-class docutils literal notranslate"><span class="pre">ProcResult</span></code>:</p>
-<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.database.sync</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProcResult</span>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.database.parameters</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProcResult</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">ProcResult</span><span class="o">.</span><span class="n">from_int</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="ow">is</span> <span class="n">ProcResult</span><span class="o">.</span><span class="n">CREATED</span>
 <span class="go">True</span>
 </pre></div>
 </div>
 <p>Working with <code class="xref py py-class docutils literal notranslate"><span class="pre">Parameter</span></code> objects independent of a database connection:</p>
-<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.database.sync</span><span class="w"> </span><span class="kn">import</span> <span class="n">Parameter</span>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.database.parameters</span><span class="w"> </span><span class="kn">import</span> <span class="n">Parameter</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">Parameter</span><span class="p">(</span><span class="s2">&quot;staging&quot;</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;SOURCE_SCHEMA&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">p_value</span>
 <span class="go">&#39;staging&#39;</span>
 </pre></div>
@@ -565,15 +637,21 @@ factory.</p>
 environment variables. This mirrors the behavior of RED clients while
 keeping Python callers configuration-light.</p>
 <dl class="py property">
+<dt class="sig sig-object py" id="wspy.database.sync.SyncMetaRepo.param">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">param</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Parameters</span></em><a class="headerlink" href="#wspy.database.sync.SyncMetaRepo.param" title="Link to this definition"></a></dt>
+<dd><p>alias for SyncBaseDB.parameters</p>
+</dd></dl>
+
+<dl class="py property">
 <dt class="sig sig-object py" id="wspy.database.sync.SyncMetaRepo.parameters">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">parameters</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#wspy.database.parameters.Parameters" title="wspy.database.parameters.Parameters"><span class="pre">Parameters</span></a></em><a class="headerlink" href="#wspy.database.sync.SyncMetaRepo.parameters" title="Link to this definition"></a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">parameters</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Parameters</span></em><a class="headerlink" href="#wspy.database.sync.SyncMetaRepo.parameters" title="Link to this definition"></a></dt>
 <dd><p>Return a <code class="xref py py-class docutils literal notranslate"><span class="pre">Parameters</span></code> helper for interacting with RED.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Lazily constructed helper bound to the shared connection.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="#wspy.database.parameters.Parameters" title="wspy.database.parameters.Parameters">Parameters</a></p>
+<dd class="field-even"><p>Parameters</p>
 </dd>
 </dl>
 </dd></dl>
@@ -581,8 +659,86 @@ keeping Python callers configuration-light.</p>
 </dd></dl>
 
 </section>
-<section id="module-contents">
-<h2>Module contents<a class="headerlink" href="#module-contents" title="Link to this heading"></a></h2>
+<section id="module-wspy.database">
+<span id="module-contents"></span><h2>Module contents<a class="headerlink" href="#module-wspy.database" title="Link to this heading"></a></h2>
+<p>High-level database helpers for WhereScape RED integrations.</p>
+<p>The <a class="reference internal" href="#module-wspy.database" title="wspy.database"><code class="xref py py-mod docutils literal notranslate"><span class="pre">wspy.database</span></code></a> package exposes a curated public API used by callers
+to communicate with the RED Meta Repository. Importing from the package root
+keeps downstream code decoupled from module layout changes.</p>
+<p class="rubric">Examples</p>
+<p>Simple import convenience:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.database</span><span class="w"> </span><span class="kn">import</span> <span class="n">SyncMetaRepo</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">SyncMetaRepo</span><span class="o">.</span><span class="vm">__name__</span>
+<span class="go">&#39;SyncMetaRepo&#39;</span>
+</pre></div>
+</div>
+<dl class="py class">
+<dt class="sig sig-object py" id="wspy.database.Parameter">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">wspy.database.</span></span><span class="sig-name descname"><span class="pre">Parameter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p_value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p_comment</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wspy.database.Parameter" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Represent a RED parameter record.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>p_value</strong> (<em>str</em>) – Stored parameter value.</p></li>
+<li><p><strong>p_comment</strong> (<em>str</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Optional human-friendly note that accompanies the parameter.</p></li>
+<li><p><strong>name</strong> (<em>str</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Name of the parameter when known (required for writes).</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.database.parameters</span><span class="w"> </span><span class="kn">import</span> <span class="n">Parameter</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Parameter</span><span class="p">(</span><span class="s2">&quot;123&quot;</span><span class="p">,</span> <span class="n">p_comment</span><span class="o">=</span><span class="s2">&quot;batch id&quot;</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;BATCH_ID&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">name</span>
+<span class="go">&#39;BATCH_ID&#39;</span>
+</pre></div>
+</div>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="wspy.database.Parameter.name">
+<span class="sig-name descname"><span class="pre">name</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#wspy.database.Parameter.name" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="wspy.database.Parameter.p_comment">
+<span class="sig-name descname"><span class="pre">p_comment</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#wspy.database.Parameter.p_comment" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="wspy.database.Parameter.p_value">
+<span class="sig-name descname"><span class="pre">p_value</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#wspy.database.Parameter.p_value" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="wspy.database.SyncMetaRepo">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">wspy.database.</span></span><span class="sig-name descname"><span class="pre">SyncMetaRepo</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">odbc_dns</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">extra_conn_args</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wspy.database.SyncMetaRepo" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="#wspy.database.sync.SyncBaseDB" title="wspy.database.sync.SyncBaseDB"><code class="xref py py-class docutils literal notranslate"><span class="pre">SyncBaseDB</span></code></a></p>
+<p>Database repository for metadata synchronization.</p>
+<p>The constructor performs DSN discovery first, then consults standard libpq
+environment variables. This mirrors the behavior of RED clients while
+keeping Python callers configuration-light.</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="wspy.database.SyncMetaRepo.param">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">param</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Parameters</span></em><a class="headerlink" href="#wspy.database.SyncMetaRepo.param" title="Link to this definition"></a></dt>
+<dd><p>alias for SyncBaseDB.parameters</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="wspy.database.SyncMetaRepo.parameters">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">parameters</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Parameters</span></em><a class="headerlink" href="#wspy.database.SyncMetaRepo.parameters" title="Link to this definition"></a></dt>
+<dd><p>Return a <code class="xref py py-class docutils literal notranslate"><span class="pre">Parameters</span></code> helper for interacting with RED.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Lazily constructed helper bound to the shared connection.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>Parameters</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
 </section>
 </section>
 
