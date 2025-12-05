@@ -534,8 +534,18 @@ class RedLogger:
 _logger: RedLogger | None = None
 
 
-def get_logger() -> RedLogger:
+def get_logger(level="WARNING", disable_format: bool = False) -> RedLogger:
     """Return the process-wide :class:`RedLogger` instance.
+
+    <FOR AI>
+    add note that arguments to this function will only be applicable
+    on the first time this function is called, because this function caches
+    the logger instance, and lazily loads it. Any future changes to formatting and levels must be done
+    with their separate methods.
+
+    RedLogger.disable/enable_format()
+    RedLogger.set_log_level(...)
+    </FOR AI>
 
     Examples
     --------
@@ -549,6 +559,11 @@ def get_logger() -> RedLogger:
     global _logger
     if _logger is None:
         _logger = RedLogger()
+        _logger.set_log_level(level)
+
+        if disable_format:
+            _logger.disable_format()
+
     return _logger
 
 

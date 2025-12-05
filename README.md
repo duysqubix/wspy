@@ -4,9 +4,10 @@
 
 ## Features
 
-- **Scheduler-friendly logging** – Loguru-based JSON output with structured result codes, stdout/stderr interception, and seamless hand-off from the standard `logging` package.
+- **Scheduler-friendly logging** – Loguru-based JSON output with structured result codes, stdout/stderr interception, seamless hand-off from the standard `logging` package, and an opt-out switch for plain-text developer output.
 - **Profile management** – Read, edit, and persist RED PostgreSQL profile files, including authentication tokens and script configuration.
 - **Meta Repository access** – Connect to the RED Meta Repository via psycopg, cache parameters, and push updates with standardized result codes.
+- **Azure Entra interactive OAuth** – Launch an interactive browser flow, persist the MSAL cache in a compressed (optionally encrypted) file, and reuse tokens for SQL connections.
 - **Execution context detection** – Identify whether code is running inside the RED client, scheduler, or a local environment and react accordingly.
 - **Windows DPAPI encryption** – Wrap RED’s DPAPI helpers so secrets can be encrypted/decrypted on Windows installations.
 - **Command execution helpers** – Run subprocesses with consistent logging, error handling, and async support using `wspy.utils.proc`.
@@ -80,6 +81,11 @@ logger.error("Connection failed")
 
 with logger.redirected():
     print("Captured output")
+
+# Switch to plain-text output when you need human-readable logs (e.g., local debugging)
+logger.disable_format()
+logger.info("Plaintext message for local dev")
+logger.enable_format()
 ```
 
 Use `RedLogger.redirect_stdout_stderr()` to capture `print` and warnings when running inside the scheduler.
@@ -132,11 +138,33 @@ with SyncMetaRepo(odbc_dns="MY_REPO_DSN") as repo:
     result = repo.parameters.set(Parameter(name="SOURCE_SCHEMA", p_value="staging"))
     if result == ProcResult.UPDATED:
         print("Parameter updated!")
+
 ```
 
-### Windows Encryption (`wspy.utils.encrypt`)
+### Azure Entra OAuth (`wspy.database.auth`)
 
-Wraps RED’s DPAPI routines. Requires running on Windows with a local RED installation.
+Use `InteractiveEntraOAuth2` to acquire and reuse Azure SQL access tokens. The helper compresses and base64-encodes
+the MSAL cache file, and you can supply an encryptor (such as `DPAPIEncrypt`) to protect it at rest. Pass
+`refresh=True` to force a new interactive login and automatically retry once if the cache is stale.
+
+```python
+from pathlib import Path
+from wspy.database.auth import InteractiveEntraOAuth2
+
+auth = InteractiveEntraOAuth2(
+    scopes="https://database.windows.net/.default",
+    token_cache_file=Path(".ws-entra-token-cache.bin"),
+)
+
+token = auth.get_token()
+print(f"Token expires at: {token.expires_on}")
+```
+
+### Encryption Helpers (`wspy.utils.encrypt`)
+
+- **DPAPI on Windows** – Wraps RED’s DPAPI routines. Requires running on Windows with a local RED installation.
+- **Fernet on any OS** – `DefaultEncrypt` derives a Fernet key from a password, environment variable, or machine
+  identifier for local development.
 
 ```python
 from wspy import DPAPIEncrypt
@@ -144,6 +172,16 @@ from wspy import DPAPIEncrypt
 encryptor = DPAPIEncrypt(red_install_dir=r"C:\Program Files\WhereScape\RED")
 encrypted = encryptor.encrypt(b"my_secret")
 decrypted = encryptor.decrypt(encrypted)
+```
+
+```python
+from wspy.utils.encrypt import DefaultEncrypt
+
+env_encryptor = DefaultEncrypt(signing_token="WS_ENCRYPT_SECRET", token_type="env")
+ciphertext = env_encryptor.encrypt(b"local_secret")
+assert env_encryptor.decrypt(ciphertext) == b"local_secret"
+
+# Omitting signing_token uses a machine identifier; ciphertext will not decrypt on another host.
 ```
 
 ### Subprocess Utilities (`wspy.utils.proc`)

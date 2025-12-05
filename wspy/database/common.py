@@ -344,7 +344,7 @@ class PGFileManager:
         >>> tmp.unlink()
     """
 
-    def __init__(self, pgfile_path: str | Path | None = None):
+    def __init__(self, pgfile_path: str | Path | None = None, encryptor=None):
         """Create a manager bound to ``pgpass`` or ``pgpass.conf``."""
         if not pgfile_path:
             if os.name == "nt":

@@ -8,6 +8,16 @@ Repository, handles parameter CRUD operations, and runs ad-hoc queries. It
 searches for DSN definitions first (registry or ``odbc.ini``), then falls back
 to libpq environment variables such as ``PGHOST`` and ``PGUSER``.
 
+Highlights
+----------
+
+- Connection discovery prefers ODBC DSNs, with an automatic fallback to libpq
+  environment variables when DSN pieces are missing.
+- ``SyncMetaRepo`` exposes a cached ``Parameters`` helper so repeated reads and
+  writes avoid redundant database round-trips.
+- Result codes from RED stored procs are normalized through :class:`ProcResult`
+  for consistent comparisons.
+
 Examples
 --------
 
@@ -18,6 +28,14 @@ Working with :class:`ProcResult`:
     >>> from wspy.database.sync import ProcResult
     >>> ProcResult.from_int(2) is ProcResult.CREATED
     True
+
+Working with :class:`Parameter` objects independent of a database connection:
+
+.. doctest::
+
+    >>> from wspy.database.sync import Parameter
+    >>> Parameter("staging", name="SOURCE_SCHEMA").p_value
+    'staging'
 """
 
 import psycopg
@@ -75,7 +93,26 @@ class ProcResult(IntEnum):
 
 @dataclasses.dataclass
 class Parameter:
-    """Represent a parameter with value, comment, and name."""
+    """Represent a RED parameter record.
+
+    Parameters
+    ----------
+    p_value : str
+        Stored parameter value.
+    p_comment : str | None, optional
+        Optional human-friendly note that accompanies the parameter.
+    name : str | None, optional
+        Name of the parameter when known (required for writes).
+
+    Examples
+    --------
+
+    .. doctest::
+
+        >>> from wspy.database.sync import Parameter
+        >>> Parameter("123", p_comment="batch id", name="BATCH_ID").name
+        'BATCH_ID'
+    """
 
     p_value: str
     p_comment: Optional[str] = None
@@ -83,7 +120,14 @@ class Parameter:
 
 
 class Parameters:
-    """Handles reading and writing parameters from/to the database."""
+    """Handles reading and writing parameters from/to the database.
+
+    Notes
+    -----
+    Instances keep a lightweight in-memory cache keyed by parameter name. Use
+    ``refresh=True`` on :meth:`get` when you need to bypass that cache and
+    force a database read.
+    """
 
     __base_read_query__ = "select p_value, p_comment from red.wsparameterread('{var_name}');"
     __base_write_query__ = (
@@ -193,7 +237,11 @@ class Parameters:
 
 
 class SyncBaseDB:
-    """Base class for database synchronization operations."""
+    """Base class for database synchronization operations.
+
+    This convenience layer centralizes connection creation and provides a
+    minimal context manager API for safe resource cleanup.
+    """
 
     def __init__(self, uid: str, host: str, dbname: str, password: str, **db_kwargs):
         """Initialize the psycopg connection string.
@@ -258,7 +306,12 @@ class SyncBaseDB:
 
 
 class SyncMetaRepo(SyncBaseDB):
-    """Database repository for metadata synchronization."""
+    """Database repository for metadata synchronization.
+
+    The constructor performs DSN discovery first, then consults standard libpq
+    environment variables. This mirrors the behavior of RED clients while
+    keeping Python callers configuration-light.
+    """
 
     def __init__(self, odbc_dns: str | None = None, **extra_conn_args):
         """Initialize the metadata repository connection.
@@ -301,7 +354,7 @@ class SyncMetaRepo(SyncBaseDB):
                 if "uid" in missing_args:
                     conn_args["uid"] = os.environ.get("PGUSER")
                 if "password" in missing_args:
-                    conn_args["password"] = os.environ.get("PGPASSWORD")
+                    conn_args["password"] = os.environ.get("PGPASSWORD", None)
 
         except Exception as e:
             _internal_log("WARNING", f"Unable to obtain connection arguments from a ODBC registry: {e}")

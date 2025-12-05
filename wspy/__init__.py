@@ -11,9 +11,7 @@ from wspy.utils.profile import (
     AuthToken,
 )
 
-from wspy.utils.encrypt import (
-    DPAPIEncrypt,
-)
+from wspy.utils.encrypt import DPAPIEncrypt, DefaultEncrypt
 
 from wspy.database import (
     SyncMetaRepo,
@@ -54,6 +52,7 @@ __all__ = [
     "TokenName",
     "AuthToken",
     "DPAPIEncrypt",
+    "DefaultEncrypt",
     "SyncMetaRepo",
     "Parameter",
     "ProcResult",
