@@ -69,6 +69,13 @@ try:
 except ImportError:
     from context import in_repl_like
 
+__all__ = [
+    "ResultType",
+    "ExitCode",
+    "RedLogger",
+    "get_logger",
+]
+
 
 _TMP_DIR = tempfile.gettempdir()
 _DEFAULT_LOG_FILE = os.path.join(_TMP_DIR, "wspy_log.txt")

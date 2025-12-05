@@ -22,9 +22,14 @@ import psycopg
 
 from wspy.utils.log import _internal_log
 
+__all__ = [
+    "ProcResult",
+    "Parameter",
+]
+
 
 class ProcResult(IntEnum):
-    """Enumeration capturing the return codes from RED procedures."""
+    """Enumeration for procedure results returned by RED stored procs."""
 
     UPDATED = 1
     CREATED = 2
@@ -32,41 +37,44 @@ class ProcResult(IntEnum):
 
     @classmethod
     def from_int(cls, value: int) -> "ProcResult":
-        """Convert a raw integer into a ``ProcResult`` enum value.
+        """Convert an integer to a ``ProcResult`` enum value.
 
         Parameters
         ----------
         value : int
-            Integer returned by RED procedures.
+            Integer value returned from RED procedures.
 
         Returns
         -------
         ProcResult
-            Matching enumeration member.
+            Corresponding enum value.
 
         Raises
         ------
         ValueError
-            If the integer is not a recognized status code.
+            If ``value`` is not a recognized status code.
         """
-        try:
-            return cls(value)
-        except ValueError as exc:  # pragma: no cover - defensive guard
-            raise ValueError(f"Unknown ProcResult value: {value}") from exc
+        if value == cls.UPDATED:
+            return cls.UPDATED
+        if value == cls.CREATED:
+            return cls.CREATED
+        if value == cls.ERROR:
+            return cls.ERROR
+        raise ValueError(f"Unknown ProcResult value: {value}")
 
 
 @dataclass
 class Parameter:
-    """Representation of a RED parameter record.
+    """Represent a RED parameter record.
 
     Parameters
     ----------
     p_value : str
         Stored parameter value.
     p_comment : str | None, optional
-        Optional human-readable comment.
+        Optional human-friendly note that accompanies the parameter.
     name : str | None, optional
-        Name of the parameter when known.
+        Name of the parameter when known (required for writes).
 
     Examples
     --------
@@ -74,8 +82,8 @@ class Parameter:
     .. doctest::
 
         >>> from wspy.database.parameters import Parameter
-        >>> Parameter("42", name="my_param").p_value
-        '42'
+        >>> Parameter("123", p_comment="batch id", name="BATCH_ID").name
+        'BATCH_ID'
     """
 
     p_value: str
@@ -86,10 +94,11 @@ class Parameter:
 class Parameters:
     """Handles reading and writing parameters from/to the database.
 
-    Parameters
-    ----------
-    db_conn : psycopg.Connection
-        Live psycopg connection to the RED Meta Repository database.
+    Notes
+    -----
+    Instances keep a lightweight in-memory cache keyed by parameter name. Use
+    ``refresh=True`` on :meth:`get` when you need to bypass that cache and
+    force a database read.
     """
 
     __base_read_query__ = "select p_value, p_comment from red.wsparameterread('{var_name}');"
@@ -98,56 +107,47 @@ class Parameters:
     )
 
     def __init__(self, db_conn: psycopg.Connection):
-        """Initialize the parameter helper with a live database connection.
-
-        Parameters
-        ----------
-        db_conn : psycopg.Connection
-            Active psycopg connection used for all parameter operations.
-        """
+        """Initialize with a database connection."""
         self.db_conn = db_conn
         self._cache: dict[str, Parameter] = {}
 
     def __getitem__(self, var_name: str | Parameter) -> Parameter:
-        """Retrieve a parameter from the backing store (``self[var_name]``)."""
+        """Retrieve a parameter from the database or cache."""
         return self.get(var_name)
 
-    def __setitem__(self, var_name: str, value: str | Parameter) -> None:
-        """Set a parameter value directly via ``dict`` style syntax."""
+    def __setitem__(self, var_name: str, value: str | Parameter):
+        """Set a parameter value in the database."""
         if isinstance(value, Parameter):
             self.set(value)
         else:
             self.set(Parameter(name=var_name, p_value=value))
 
-    def __delitem__(self, var_name: str) -> None:
-        """Remove a parameter from the in-memory cache only."""
+    def __delitem__(self, var_name: str):
+        """Delete a cached entry (database records remain untouched)."""
         del self._cache[var_name]
 
     def get(self, var_name: str | Parameter, refresh: bool = False) -> Parameter:
-        """Retrieve a parameter, optionally refreshing the cache.
+        """Retrieve a parameter from the database or cache.
 
         Parameters
         ----------
         var_name : str | Parameter
-            Name of the parameter or an existing :class:`Parameter` instance.
+            Parameter name or object (the ``name`` attribute is inspected).
         refresh : bool, optional
-            When ``True``, bypass the in-memory cache and hit the database.
+            Force a round-trip to the database even if cached.
 
         Returns
         -------
         Parameter
-            Parameter record containing ``p_value`` and ``p_comment``.
+            Result populated with ``p_value`` and ``p_comment``.
 
         Raises
         ------
         ValueError
-            If ``var_name`` is missing or the record does not exist.
+            If the parameter is missing or not found in RED.
         """
         if isinstance(var_name, Parameter):
             var_name = var_name.name
-
-        if not var_name:
-            raise ValueError("Parameter name is required")
 
         if var_name in self._cache and not refresh:
             return self._cache[var_name]
@@ -164,22 +164,22 @@ class Parameters:
         return result
 
     def set(self, parameter: Parameter) -> ProcResult:
-        """Write a parameter value and cache the updated record.
+        """Persist a parameter value in the database.
 
         Parameters
         ----------
         parameter : Parameter
-            Parameter instance whose ``name`` identifies the record to write.
+            Record to write via ``red.wsparameterwrite``.
 
         Returns
         -------
         ProcResult
-            Result code returned by the `red.wsparameterwrite` procedure.
+            Outcome reported by the stored procedure.
 
         Raises
         ------
         ValueError
-            If the parameter name is absent or RED reports an error.
+            If the parameter name is missing or RED signals an error.
         """
         name = parameter.name
         if name is None:
@@ -192,6 +192,7 @@ class Parameters:
                 )
             )
             self.db_conn.commit()
+            self._cache[name] = parameter
             result = ProcResult.from_int(cursor.fetchone()[0])
 
             if result == ProcResult.ERROR:

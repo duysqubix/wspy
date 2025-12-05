@@ -24,6 +24,12 @@ import os
 from enum import IntEnum
 import sys
 
+__all__ = [
+    "ExecutionContext",
+    "CURRENT_EXECUTION_CONTEXT",
+    "in_repl_like",
+]
+
 
 class ExecutionContext(IntEnum):
     """Represent the current runtime environment.

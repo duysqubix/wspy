@@ -16,10 +16,7 @@ Simple import convenience:
     'SyncMetaRepo'
 """
 
-from .sync import SyncMetaRepo, Parameter, ProcResult
+from .sync import SyncMetaRepo
+from .parameters import Parameter
 
-__all__ = [
-    "SyncMetaRepo",
-    "Parameter",
-    "ProcResult",
-]
+__all__ = ["SyncMetaRepo", "Parameter", "ProcResult"]

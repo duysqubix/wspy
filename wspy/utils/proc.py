@@ -62,6 +62,15 @@ from typing import Optional, Union, List
 from dataclasses import dataclass
 from wspy.utils.log import _internal_log
 
+__all__ = [
+    "CommandResult",
+    "CommandError",
+    "run",
+    "arun",
+    "output",
+    "aoutput",
+]
+
 
 # ----------------------------------------------------------------------
 # Data & Exceptions

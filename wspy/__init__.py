@@ -13,11 +13,8 @@ from wspy.utils.profile import (
 
 from wspy.utils.encrypt import DPAPIEncrypt, DefaultEncrypt
 
-from wspy.database import (
-    SyncMetaRepo,
-    Parameter,
-    ProcResult,
-)
+from wspy.database import SyncMetaRepo, Parameter
+
 
 from wspy.utils.context import (
     ExecutionContext,

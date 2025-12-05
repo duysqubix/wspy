@@ -37,6 +37,11 @@ from wspy.utils.encrypt import BaseEncryptUtility
 from azure.identity import InteractiveBrowserCredential
 from azure.core import credentials
 
+__all__ = [
+    "PersistedTokenCache",
+    "InteractiveEntraOAuth2",
+]
+
 
 class PersistedTokenCache(msal.SerializableTokenCache):
     """Serializable token cache that compresses and base64-encodes payloads.

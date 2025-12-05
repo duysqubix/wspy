@@ -29,6 +29,17 @@ from pathlib import Path
 
 from wspy.utils.log import _internal_log
 
+__all__ = [
+    "is_windows",
+    "is_linux",
+    "get_windows_odbc_connstr",
+    "get_linux_odbc_connstr",
+    "get_odbc_connstr",
+    "get_env_connstr",
+    "PGFileEntry",
+    "PGFileManager",
+]
+
 winreg = None
 
 
