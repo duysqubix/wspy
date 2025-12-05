@@ -1,4 +1,4 @@
-Results of doctest builder run on 2025-12-05 14:41:38
+Results of doctest builder run on 2025-12-05 15:41:25
 =====================================================
 
 Document: wspy
@@ -12,9 +12,9 @@ Test passed.
 Document: wspy.database
 -----------------------
 1 item passed all tests:
-  38 tests in default
-38 tests in 1 item.
-38 passed.
+  36 tests in default
+36 tests in 1 item.
+36 passed.
 Test passed.
 
 Document: wspy.utils
@@ -27,7 +27,7 @@ Test passed.
 
 Doctest summary
 ===============
-  220 tests
+  218 tests
     0 failures in tests
     0 failures in setup code
     0 failures in cleanup code

@@ -72,205 +72,294 @@
              
   <section id="python-sdk-for-wherescape-red">
 <h1>Python SDK for WhereScape RED<a class="headerlink" href="#python-sdk-for-wherescape-red" title="Link to this heading"></a></h1>
-<p><code class="docutils literal notranslate"><span class="pre">wspy</span></code> provides a library to aid developers using WhereScape RED. The toolkit focuses on scheduler-friendly logging, secure profile management, streamlined access to the RED Meta Repository, and process helpers so developers can have an enjoyable expierence when developing in WhereScape RED.</p>
+<p>Pythonic SDK for WhereScape RED that streamlines profile management, logging, encryption, subprocess orchestration, and Meta Repository access inside RED development environments.</p>
+<section id="table-of-contents">
+<h2>Table of Contents<a class="headerlink" href="#table-of-contents" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="#features"><span class="xref myst">Features</span></a></p></li>
+<li><p><a class="reference internal" href="#getting-started--quick-start"><span class="xref myst">Getting Started / Quick Start</span></a></p></li>
+<li><p><a class="reference internal" href="#configuration"><span class="xref myst">Configuration</span></a></p></li>
+<li><p><a class="reference internal" href="#usage--examples"><span class="xref myst">Usage / Examples</span></a></p></li>
+<li><p><a class="reference internal" href="#project-structure"><span class="xref myst">Project Structure</span></a></p></li>
+<li><p><a class="reference internal" href="#development"><span class="xref myst">Development</span></a></p></li>
+<li><p><a class="reference internal" href="#deployment--release"><span class="xref myst">Deployment / Release</span></a></p></li>
+<li><p><a class="reference internal" href="#roadmap-optional"><span class="xref myst">Roadmap (optional)</span></a></p></li>
+<li><p><a class="reference internal" href="#contributing"><span class="xref myst">Contributing</span></a></p></li>
+<li><p><a class="reference internal" href="#faq--troubleshooting-optional"><span class="xref myst">FAQ / Troubleshooting (optional)</span></a></p></li>
+<li><p><a class="reference internal" href="#license"><span class="xref myst">License</span></a></p></li>
+<li><p><a class="reference internal" href="#acknowledgements--credits"><span class="xref myst">Acknowledgements / Credits</span></a></p></li>
+</ul>
+</section>
 <section id="features">
 <h2>Features<a class="headerlink" href="#features" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><strong>Scheduler-friendly logging</strong> – Loguru-based JSON output with structured result codes, stdout/stderr interception, and seamless hand-off from the standard <code class="docutils literal notranslate"><span class="pre">logging</span></code> package.</p></li>
-<li><p><strong>Profile management</strong> – Read, edit, and persist RED PostgreSQL profile files, including authentication tokens and script configuration.</p></li>
-<li><p><strong>Meta Repository access</strong> – Connect to the RED Meta Repository via psycopg, cache parameters, and push updates with standardized result codes.</p></li>
-<li><p><strong>Execution context detection</strong> – Identify whether code is running inside the RED client, scheduler, or a local environment and react accordingly.</p></li>
-<li><p><strong>Windows DPAPI encryption</strong> – Wrap RED’s DPAPI helpers so secrets can be encrypted/decrypted on Windows installations.</p></li>
-<li><p><strong>Command execution helpers</strong> – Run subprocesses with consistent logging, error handling, and async support using <code class="docutils literal notranslate"><span class="pre">wspy.utils.proc</span></code>.</p></li>
+<li><p><strong>Logging</strong> RED-formatted JSON with stdout/stderr interception and exit-code tagging.</p></li>
+<li><p><strong>Profile management</strong> Safe read/write helpers for RED profile JSON (tokens, connections, auth config).</p></li>
+<li><p><strong>Encryption</strong> Cross-platform utilities: DPAPI wrapper on Windows, Fernet-based default elsewhere.</p></li>
+<li><p><strong>Context detection</strong> Identify scheduler, desktop, or local runs automatically.</p></li>
+<li><p><strong>Subprocess helpers</strong> Synchronous and async runners with consistent results and error handling.</p></li>
+<li><p><strong>Meta Repository access</strong> Cached parameter reads/writes with normalized result codes.</p></li>
+<li><p><strong>Azure Entra OAuth</strong> Compressed MSAL cache with optional encryption.</p></li>
+</ul>
+</section>
+<section id="getting-started-quick-start">
+<h2>Getting Started / Quick Start<a class="headerlink" href="#getting-started-quick-start" title="Link to this heading"></a></h2>
+<section id="prerequisites">
+<h3>Prerequisites<a class="headerlink" href="#prerequisites" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Python</strong> (version ≥ 3.10 and &lt; 3.14 recommended)</p></li>
+<li><p><strong><a class="reference external" href="https://github.com/astral-sh/uv">uv</a></strong> (optional, for fast dependency management and builds)</p></li>
 </ul>
 </section>
 <section id="installation">
-<h2>Installation<a class="headerlink" href="#installation" title="Link to this heading"></a></h2>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Using uv (recommended)</span>
-uv<span class="w"> </span>sync
-
-<span class="c1"># Or using pip</span>
+<h3>Installation<a class="headerlink" href="#installation" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>sync
+<span class="c1"># or</span>
 pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
 </pre></div>
 </div>
 </section>
-<section id="quick-start">
-<h2>Quick Start<a class="headerlink" href="#quick-start" title="Link to this heading"></a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<section id="basic-usage">
+<h3>Basic Usage<a class="headerlink" href="#basic-usage" title="Link to this heading"></a></h3>
+<p>Illustrative end-to-end script using asyncio + httpx, Meta Repo parameters, logging, and encryption.
+More example are below.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">wspy</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">AuthTokens</span><span class="p">,</span>
-    <span class="n">Parameter</span><span class="p">,</span>
-    <span class="n">ProcResult</span><span class="p">,</span>
-    <span class="n">ProfileManager</span><span class="p">,</span>
-    <span class="n">SyncMetaRepo</span><span class="p">,</span>
-    <span class="n">TokenName</span><span class="p">,</span>
-    <span class="n">get_logger</span><span class="p">,</span>
-<span class="p">)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">httpx</span>
 
-<span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">()</span>
-<span class="n">logger</span><span class="o">.</span><span class="n">level</span><span class="p">(</span><span class="s2">&quot;INFO&quot;</span><span class="p">)</span>
-<span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Starting RED job&quot;</span><span class="p">)</span>
-
-<span class="n">dsn</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">&quot;WSL_META_DSN&quot;</span><span class="p">]</span>
-
-<span class="k">with</span> <span class="n">SyncMetaRepo</span><span class="p">(</span><span class="n">odbc_dns</span><span class="o">=</span><span class="n">dsn</span><span class="p">)</span> <span class="k">as</span> <span class="n">repo</span><span class="p">:</span>
-    <span class="n">profile_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">repo</span><span class="o">.</span><span class="n">parameters</span><span class="p">[</span><span class="s2">&quot;PROFILE_PATH&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">p_value</span><span class="p">)</span>
-
-    <span class="k">with</span> <span class="n">ProfileManager</span><span class="p">(</span><span class="n">profile_path</span><span class="p">,</span> <span class="n">format_json</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">manager</span><span class="p">:</span>
-        <span class="c1"># Update the root-level tokens</span>
-        <span class="n">manager</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">auth_tokens</span><span class="o">.</span><span class="n">update_token</span><span class="p">(</span><span class="n">TokenName</span><span class="o">.</span><span class="n">TOKEN_1</span><span class="p">,</span> <span class="s2">&quot;token-value&quot;</span><span class="p">,</span> <span class="s2">&quot;Service Principal&quot;</span><span class="p">)</span>
-
-        <span class="c1"># Adjust a specific connection in-place</span>
-        <span class="n">connection</span> <span class="o">=</span> <span class="n">manager</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">connections</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;my_connection&quot;</span><span class="p">)</span>
-        <span class="n">connection</span><span class="o">.</span><span class="n">auth_config</span><span class="o">.</span><span class="n">auth_script_command</span> <span class="o">=</span> <span class="s2">&quot;python auth_script.py&quot;</span>
-        <span class="n">connection</span><span class="o">.</span><span class="n">auth_config</span><span class="o">.</span><span class="n">auth_expires_after_mins</span> <span class="o">=</span> <span class="mi">60</span>
-        <span class="n">connection</span><span class="o">.</span><span class="n">auth_tokens</span><span class="o">.</span><span class="n">update_token</span><span class="p">(</span><span class="n">TokenName</span><span class="o">.</span><span class="n">TOKEN_2</span><span class="p">,</span> <span class="s2">&quot;fallback-token&quot;</span><span class="p">,</span> <span class="s2">&quot;Secondary Principal&quot;</span><span class="p">)</span>
-
-    <span class="n">result</span> <span class="o">=</span> <span class="n">repo</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">Parameter</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;JOB_STATUS&quot;</span><span class="p">,</span> <span class="n">p_value</span><span class="o">=</span><span class="s2">&quot;Job succeeded&quot;</span><span class="p">))</span>
-    <span class="k">if</span> <span class="n">result</span> <span class="o">==</span> <span class="n">ProcResult</span><span class="o">.</span><span class="n">UPDATED</span><span class="p">:</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Job status updated in RED&quot;</span><span class="p">)</span>
-
-<span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Job completed&quot;</span><span class="p">)</span>
-</pre></div>
-</div>
-</section>
-<section id="core-components">
-<h2>Core Components<a class="headerlink" href="#core-components" title="Link to this heading"></a></h2>
-<section id="logging-wspy-utils-log">
-<h3>Logging (<code class="docutils literal notranslate"><span class="pre">wspy.utils.log</span></code>)<a class="headerlink" href="#logging-wspy-utils-log" title="Link to this heading"></a></h3>
-<p>Call <code class="docutils literal notranslate"><span class="pre">get_logger()</span></code> once to obtain the shared <code class="docutils literal notranslate"><span class="pre">RedLogger</span></code> instance. It serializes Loguru records to RED’s expected JSON schema, honors standard log levels, and can redirect <code class="docutils literal notranslate"><span class="pre">print</span></code>, warnings, and standard <code class="docutils literal notranslate"><span class="pre">logging</span></code> calls into structured JSON.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_logger</span>
-
-<span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">()</span>
-<span class="n">logger</span><span class="o">.</span><span class="n">level</span><span class="p">(</span><span class="s2">&quot;DEBUG&quot;</span><span class="p">)</span>
-<span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Processing data...&quot;</span><span class="p">)</span>
-<span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;Missing configuration&quot;</span><span class="p">)</span>
-<span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">&quot;Connection failed&quot;</span><span class="p">)</span>
-
-<span class="k">with</span> <span class="n">logger</span><span class="o">.</span><span class="n">redirected</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Captured output&quot;</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>Use <code class="docutils literal notranslate"><span class="pre">RedLogger.redirect_stdout_stderr()</span></code> to capture <code class="docutils literal notranslate"><span class="pre">print</span></code> and warnings when running inside the scheduler.</p>
-</section>
-<section id="profile-management-wspy-utils-profile">
-<h3>Profile Management (<code class="docutils literal notranslate"><span class="pre">wspy.utils.profile</span></code>)<a class="headerlink" href="#profile-management-wspy-utils-profile" title="Link to this heading"></a></h3>
-<p>Profile files are JSON documents shipped with RED. <code class="docutils literal notranslate"><span class="pre">ProfileManager</span></code> deserializes them
-into a tree of dataclasses (<code class="docutils literal notranslate"><span class="pre">Config</span></code>, <code class="docutils literal notranslate"><span class="pre">Connection</span></code>, <code class="docutils literal notranslate"><span class="pre">AuthTokens</span></code>) that you
-can mutate directly via :pyattr:<code class="docutils literal notranslate"><span class="pre">ProfileManager.root</span></code>. Each class ships with
-comprehensive Sphinx docstrings and doctests—open <code class="docutils literal notranslate"><span class="pre">wspy/utils/profile.py</span></code> for
-concrete usage that mirrors the snippet below.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.utils.profile</span><span class="w"> </span><span class="kn">import</span> <span class="n">AuthConfig</span><span class="p">,</span> <span class="n">AuthToken</span><span class="p">,</span> <span class="n">AuthTokens</span><span class="p">,</span> <span class="n">Connection</span><span class="p">,</span> <span class="n">ProfileManager</span><span class="p">,</span> <span class="n">TokenName</span>
-
-<span class="k">with</span> <span class="n">ProfileManager</span><span class="p">(</span><span class="s2">&quot;connection.profile&quot;</span><span class="p">,</span> <span class="n">format_json</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">manager</span><span class="p">:</span>
-    <span class="n">manager</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">auth_tokens</span><span class="o">.</span><span class="n">update_token</span><span class="p">(</span><span class="n">TokenName</span><span class="o">.</span><span class="n">TOKEN_1</span><span class="p">,</span> <span class="s2">&quot;token&quot;</span><span class="p">,</span> <span class="s2">&quot;Azure Token&quot;</span><span class="p">)</span>
-
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">connection</span> <span class="o">=</span> <span class="n">manager</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">connections</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;analytics&quot;</span><span class="p">)</span>
-    <span class="k">except</span> <span class="ne">KeyError</span><span class="p">:</span>
-        <span class="n">connection</span> <span class="o">=</span> <span class="n">Connection</span><span class="p">(</span>
-            <span class="n">connection_name</span><span class="o">=</span><span class="s2">&quot;analytics&quot;</span><span class="p">,</span>
-            <span class="n">connection_string</span><span class="o">=</span><span class="s2">&quot;DSN=meta&quot;</span><span class="p">,</span>
-            <span class="n">password</span><span class="o">=</span><span class="s2">&quot;secret&quot;</span><span class="p">,</span>
-            <span class="n">user_id</span><span class="o">=</span><span class="s2">&quot;etl&quot;</span><span class="p">,</span>
-            <span class="n">auth_config</span><span class="o">=</span><span class="n">AuthConfig</span><span class="o">.</span><span class="n">skeleton</span><span class="p">(),</span>
-            <span class="n">auth_tokens</span><span class="o">=</span><span class="n">AuthTokens</span><span class="p">(</span>
-                <span class="n">token_1</span><span class="o">=</span><span class="n">AuthToken</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="s2">&quot;token&quot;</span><span class="p">,</span> <span class="n">displayName</span><span class="o">=</span><span class="s2">&quot;Azure Token&quot;</span><span class="p">),</span>
-            <span class="p">),</span>
-        <span class="p">)</span>
-        <span class="n">manager</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">connections</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">connection</span><span class="p">)</span>
-
-    <span class="n">connection</span><span class="o">.</span><span class="n">auth_config</span><span class="o">.</span><span class="n">auth_script_command</span> <span class="o">=</span> <span class="s2">&quot;python auth_script.py&quot;</span>
-    <span class="n">connection</span><span class="o">.</span><span class="n">auth_config</span><span class="o">.</span><span class="n">auth_expires_after_mins</span> <span class="o">=</span> <span class="mi">60</span>
-    <span class="n">connection</span><span class="o">.</span><span class="n">auth_tokens</span><span class="o">.</span><span class="n">update_token</span><span class="p">(</span><span class="n">TokenName</span><span class="o">.</span><span class="n">TOKEN_2</span><span class="p">,</span> <span class="s2">&quot;refresh-token&quot;</span><span class="p">,</span> <span class="s2">&quot;Fallback Token&quot;</span><span class="p">)</span>
-</pre></div>
-</div>
-</section>
-<section id="meta-repository-utilities-wspy-database-sync">
-<h3>Meta Repository Utilities (<code class="docutils literal notranslate"><span class="pre">wspy.database.sync</span></code>)<a class="headerlink" href="#meta-repository-utilities-wspy-database-sync" title="Link to this heading"></a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">SyncMetaRepo</span></code> resolves a connection using an ODBC DSN (<code class="docutils literal notranslate"><span class="pre">odbc_dns</span></code>) or PostgreSQL environment variables and exposes a cached parameter interface.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy</span><span class="w"> </span><span class="kn">import</span> <span class="n">SyncMetaRepo</span><span class="p">,</span> <span class="n">Parameter</span><span class="p">,</span> <span class="n">ProcResult</span>
-
-<span class="k">with</span> <span class="n">SyncMetaRepo</span><span class="p">(</span><span class="n">odbc_dns</span><span class="o">=</span><span class="s2">&quot;MY_REPO_DSN&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">repo</span><span class="p">:</span>
-    <span class="n">parameter</span> <span class="o">=</span> <span class="n">repo</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;SOURCE_SCHEMA&quot;</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">parameter</span><span class="o">.</span><span class="n">p_value</span><span class="p">)</span>
-
-    <span class="n">result</span> <span class="o">=</span> <span class="n">repo</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">Parameter</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;SOURCE_SCHEMA&quot;</span><span class="p">,</span> <span class="n">p_value</span><span class="o">=</span><span class="s2">&quot;staging&quot;</span><span class="p">))</span>
-    <span class="k">if</span> <span class="n">result</span> <span class="o">==</span> <span class="n">ProcResult</span><span class="o">.</span><span class="n">UPDATED</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Parameter updated!&quot;</span><span class="p">)</span>
-</pre></div>
-</div>
-</section>
-<section id="windows-encryption-wspy-utils-encrypt">
-<h3>Windows Encryption (<code class="docutils literal notranslate"><span class="pre">wspy.utils.encrypt</span></code>)<a class="headerlink" href="#windows-encryption-wspy-utils-encrypt" title="Link to this heading"></a></h3>
-<p>Wraps RED’s DPAPI routines. Requires running on Windows with a local RED installation.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy</span><span class="w"> </span><span class="kn">import</span> <span class="n">DPAPIEncrypt</span>
-
-<span class="n">encryptor</span> <span class="o">=</span> <span class="n">DPAPIEncrypt</span><span class="p">(</span><span class="n">red_install_dir</span><span class="o">=</span><span class="sa">r</span><span class="s2">&quot;C:\Program Files\WhereScape\RED&quot;</span><span class="p">)</span>
-<span class="n">encrypted</span> <span class="o">=</span> <span class="n">encryptor</span><span class="o">.</span><span class="n">encrypt</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;my_secret&quot;</span><span class="p">)</span>
-<span class="n">decrypted</span> <span class="o">=</span> <span class="n">encryptor</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">encrypted</span><span class="p">)</span>
-</pre></div>
-</div>
-</section>
-<section id="subprocess-utilities-wspy-utils-proc">
-<h3>Subprocess Utilities (<code class="docutils literal notranslate"><span class="pre">wspy.utils.proc</span></code>)<a class="headerlink" href="#subprocess-utilities-wspy-utils-proc" title="Link to this heading"></a></h3>
-<p>Wraps <code class="docutils literal notranslate"><span class="pre">subprocess</span></code> execution with structured logging and asyncio support.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.utils.proc</span><span class="w"> </span><span class="kn">import</span> <span class="n">run</span><span class="p">,</span> <span class="n">aoutput</span>
-
-<span class="n">result</span> <span class="o">=</span> <span class="n">run</span><span class="p">(</span><span class="s2">&quot;echo&quot;</span><span class="p">,</span> <span class="s2">&quot;Hello RED&quot;</span><span class="p">,</span> <span class="n">raise_exception</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">ok</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">wspy</span><span class="w"> </span><span class="kn">import</span> <span class="n">SyncMetaRepo</span><span class="p">,</span> <span class="n">Parameter</span><span class="p">,</span> <span class="n">ProcResult</span><span class="p">,</span> <span class="n">DefaultEncrypt</span><span class="p">,</span> <span class="n">get_logger</span>
 
 
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">fetch_message</span><span class="p">():</span>
-    <span class="k">return</span> <span class="k">await</span> <span class="n">aoutput</span><span class="p">(</span><span class="s2">&quot;python&quot;</span><span class="p">,</span> <span class="s2">&quot;-c&quot;</span><span class="p">,</span> <span class="s2">&quot;print(&#39;scheduled&#39;)&quot;</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">()</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">level</span><span class="p">(</span><span class="s2">&quot;INFO&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Starting RED job&quot;</span><span class="p">)</span>
+
+    <span class="c1"># Encrypt an API key using an env-derived token</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">&quot;WS_ENCRYPT_SECRET&quot;</span><span class="p">,</span> <span class="s2">&quot;env-secret&quot;</span><span class="p">)</span>
+    <span class="n">encryptor</span> <span class="o">=</span> <span class="n">DefaultEncrypt</span><span class="p">(</span><span class="n">signing_token</span><span class="o">=</span><span class="s2">&quot;WS_ENCRYPT_SECRET&quot;</span><span class="p">,</span> <span class="n">token_type</span><span class="o">=</span><span class="s2">&quot;env&quot;</span><span class="p">)</span>
+    <span class="n">encrypted_data</span> <span class="o">=</span> <span class="n">encryptor</span><span class="o">.</span><span class="n">encrypt</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;my-data-to-be-encrypted&quot;</span><span class="p">)</span>
+
+    <span class="c1"># Fetch data from an external API</span>
+    <span class="k">async</span> <span class="k">with</span> <span class="n">httpx</span><span class="o">.</span><span class="n">AsyncClient</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">5.0</span><span class="p">)</span> <span class="k">as</span> <span class="n">client</span><span class="p">:</span>
+        <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;https://example.com/api/status&quot;</span><span class="p">)</span>
+        <span class="n">resp</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="n">resp</span><span class="o">.</span><span class="n">json</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;status&quot;</span><span class="p">,</span> <span class="s2">&quot;unknown&quot;</span><span class="p">)</span>
+
+    <span class="c1"># Store and read parameters in RED</span>
+    <span class="n">dsn</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;WSL_META_DSN&quot;</span><span class="p">,</span> <span class="s2">&quot;MY_REPO_DSN&quot;</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">SyncMetaRepo</span><span class="p">(</span><span class="n">odbc_dns</span><span class="o">=</span><span class="n">dsn</span><span class="p">)</span> <span class="k">as</span> <span class="n">repo</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">repo</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">Parameter</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;API_STATUS&quot;</span><span class="p">,</span> <span class="n">p_value</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">result</span> <span class="o">==</span> <span class="n">ProcResult</span><span class="o">.</span><span class="n">CREATED</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;API_STATUS created&quot;</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">result</span> <span class="o">==</span> <span class="n">ProcResult</span><span class="o">.</span><span class="n">UPDATED</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;API_STATUS updated&quot;</span><span class="p">)</span>
+
+        <span class="n">schema</span> <span class="o">=</span> <span class="n">repo</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;SOURCE_SCHEMA&quot;</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Using schema: </span><span class="si">{</span><span class="n">schema</span><span class="o">.</span><span class="n">p_value</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Decrypted key: </span><span class="si">{</span><span class="n">encryptor</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">encrypted_key</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Job completed&quot;</span><span class="p">)</span>
+
+    <span class="c1"># redirect ALL stdout/stderr traffic through universal logger</span>
+    <span class="k">with</span> <span class="n">logger</span><span class="o">.</span><span class="n">redirected</span><span class="p">():</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">level</span><span class="p">(</span><span class="s2">&quot;TRACE&quot;</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Started calling an api&quot;</span><span class="p">)</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="n">httpx</span><span class="o">.</span><span class="n">AsyncClient</span><span class="p">()</span> <span class="k">as</span> <span class="n">client</span><span class="p">:</span>
+            <span class="c1"># any httpx logging calls will be redirected to our logger</span>
+            <span class="n">_</span> <span class="o">=</span> <span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;https://icanhazip.com&quot;</span><span class="p">)</span>
 
 
-<span class="n">message</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">fetch_message</span><span class="p">())</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
-</pre></div>
-</div>
-</section>
-<section id="execution-context-detection-wspy-utils-context">
-<h3>Execution Context Detection (<code class="docutils literal notranslate"><span class="pre">wspy.utils.context</span></code>)<a class="headerlink" href="#execution-context-detection-wspy-utils-context" title="Link to this heading"></a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">ExecutionContext</span></code> flags which environment the code is running in so you can branch between scheduler, interactive RED, or local execution.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExecutionContext</span><span class="p">,</span> <span class="n">CURRENT_EXECUTION_CONTEXT</span><span class="p">,</span> <span class="n">get_logger</span>
-
-<span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">()</span>
-
-<span class="k">if</span> <span class="n">CURRENT_EXECUTION_CONTEXT</span> <span class="o">==</span> <span class="n">ExecutionContext</span><span class="o">.</span><span class="n">RED_INTERACTIVE</span><span class="p">:</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Running inside RED Desktop&quot;</span><span class="p">)</span>
-<span class="k">elif</span> <span class="n">CURRENT_EXECUTION_CONTEXT</span> <span class="o">==</span> <span class="n">ExecutionContext</span><span class="o">.</span><span class="n">RED_SCHEDULER</span><span class="p">:</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Running inside RED Scheduler&quot;</span><span class="p">)</span>
-<span class="k">else</span><span class="p">:</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Running outside RED&quot;</span><span class="p">)</span>
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>
 </pre></div>
 </div>
 </section>
 </section>
-<section id="public-api">
-<h2>Public API<a class="headerlink" href="#public-api" title="Link to this heading"></a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">wspy</span></code> exposes the following names at the package root:</p>
+<section id="usage-examples">
+<h2>Usage / Examples<a class="headerlink" href="#usage-examples" title="Link to this heading"></a></h2>
+<section id="logging">
+<h3>Logging<a class="headerlink" href="#logging" title="Link to this heading"></a></h3>
+<p>Redirecting <code class="docutils literal notranslate"><span class="pre">print</span></code> into structured logs:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.utils.log</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_logger</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">logger</span> <span class="o">=</span> <span class="n">get_logger</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">logger</span><span class="o">.</span><span class="n">level</span><span class="p">(</span><span class="s2">&quot;INFO&quot;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">logger</span><span class="o">.</span><span class="n">redirected</span><span class="p">():</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Hello from print&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="profile-management">
+<h3>Profile Management<a class="headerlink" href="#profile-management" title="Link to this heading"></a></h3>
+<p>Mutating a profile inside a context manager:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.utils.profile</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProfileManager</span><span class="p">,</span> <span class="n">TokenName</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">tmp_dir</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">profile_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tmp_dir</span><span class="p">)</span> <span class="o">/</span> <span class="s2">&quot;profile.json&quot;</span>
+<span class="gp">... </span>    <span class="n">ProfileManager</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">profile_path</span><span class="p">,</span> <span class="n">format_json</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="k">with</span> <span class="n">ProfileManager</span><span class="p">(</span><span class="n">profile_path</span><span class="p">,</span> <span class="n">dry_run</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">format_json</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">manager</span><span class="p">:</span>
+<span class="gp">... </span>        <span class="n">_</span> <span class="o">=</span> <span class="n">manager</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">auth_tokens</span><span class="o">.</span><span class="n">update_token</span><span class="p">(</span><span class="n">TokenName</span><span class="o">.</span><span class="n">TOKEN_1</span><span class="p">,</span> <span class="s2">&quot;token&quot;</span><span class="p">,</span> <span class="s2">&quot;Primary token&quot;</span><span class="p">)</span>
+<span class="gp">... </span>        <span class="n">_</span> <span class="o">=</span> <span class="n">manager</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">auth_config</span><span class="o">.</span><span class="n">auth_script_command</span> <span class="o">=</span> <span class="s2">&quot;echo authenticated&quot;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">manager</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">auth_tokens</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()[</span><span class="s2">&quot;token_1&quot;</span><span class="p">][</span><span class="s2">&quot;displayName&quot;</span><span class="p">]</span>
+<span class="go">&#39;Primary token&#39;</span>
+</pre></div>
+</div>
+</section>
+<section id="meta-repository-parameters">
+<h3>Meta Repository Parameters<a class="headerlink" href="#meta-repository-parameters" title="Link to this heading"></a></h3>
+<p>Working with <code class="docutils literal notranslate"><span class="pre">Parameter</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.database.sync</span><span class="w"> </span><span class="kn">import</span> <span class="n">Parameter</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Parameter</span><span class="p">(</span><span class="s2">&quot;staging&quot;</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;SOURCE_SCHEMA&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">p_value</span>
+<span class="go">&#39;staging&#39;</span>
+</pre></div>
+</div>
+</section>
+<section id="encryption-helpers">
+<h3>Encryption Helpers<a class="headerlink" href="#encryption-helpers" title="Link to this heading"></a></h3>
+<p>Environment-based key derivation:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy</span><span class="w"> </span><span class="kn">import</span> <span class="n">DefaultEncrypt</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">&#39;WS_ENCRYPT_SECRET&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s1">&#39;env-secret&#39;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">env_enc</span> <span class="o">=</span> <span class="n">DefaultEncrypt</span><span class="p">(</span><span class="n">signing_token</span><span class="o">=</span><span class="s1">&#39;WS_ENCRYPT_SECRET&#39;</span><span class="p">,</span> <span class="n">token_type</span><span class="o">=</span><span class="s1">&#39;env&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">env_enc</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">env_enc</span><span class="o">.</span><span class="n">encrypt</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;payload&#39;</span><span class="p">))</span>
+<span class="go">b&#39;payload&#39;</span>
+</pre></div>
+</div>
+</section>
+<section id="subprocess-utilities">
+<h3>Subprocess Utilities<a class="headerlink" href="#subprocess-utilities" title="Link to this heading"></a></h3>
+<p>Synchronous command execution:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.utils.proc</span><span class="w"> </span><span class="kn">import</span> <span class="n">run</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">res</span> <span class="o">=</span> <span class="n">run</span><span class="p">(</span><span class="s2">&quot;echo&quot;</span><span class="p">,</span> <span class="s2">&quot;Hello World&quot;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">res</span><span class="o">.</span><span class="n">ok</span><span class="p">()</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">res</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+<span class="go">&#39;Hello World&#39;</span>
+</pre></div>
+</div>
+</section>
+<section id="execution-context-detection">
+<h3>Execution Context Detection<a class="headerlink" href="#execution-context-detection" title="Link to this heading"></a></h3>
+<p>Enumerating available contexts</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.utils.context</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExecutionContext</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">ctx</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">ctx</span> <span class="ow">in</span> <span class="n">ExecutionContext</span><span class="p">]</span>
+<span class="go">[&#39;RED_INTERACTIVE&#39;, &#39;RED_SCHEDULER&#39;, &#39;LOCAL&#39;]</span>
+</pre></div>
+</div>
+</section>
+<section id="azure-entra-oauth-cache">
+<h3>Azure Entra OAuth Cache<a class="headerlink" href="#azure-entra-oauth-cache" title="Link to this heading"></a></h3>
+<p>Round-tripping compressed cache payloads :</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">wspy.database.auth</span><span class="w"> </span><span class="kn">import</span> <span class="n">PersistedTokenCache</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">cache</span> <span class="o">=</span> <span class="n">PersistedTokenCache</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">encoded</span> <span class="o">=</span> <span class="n">cache</span><span class="o">.</span><span class="n">_compress_and_encode</span><span class="p">(</span><span class="s1">&#39;{&quot;token&quot;: &quot;abc&quot;}&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">cache</span><span class="o">.</span><span class="n">_decode_and_decompress</span><span class="p">(</span><span class="n">encoded</span><span class="p">)</span>
+<span class="go">&#39;{&quot;token&quot;: &quot;abc&quot;}&#39;</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="project-structure">
+<h2>Project Structure<a class="headerlink" href="#project-structure" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">get_logger</span></code>, <code class="docutils literal notranslate"><span class="pre">RedLogger</span></code></p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">ProfileManager</span></code>, <code class="docutils literal notranslate"><span class="pre">AuthConfig</span></code>, <code class="docutils literal notranslate"><span class="pre">AuthTokens</span></code>, <code class="docutils literal notranslate"><span class="pre">AuthToken</span></code>, <code class="docutils literal notranslate"><span class="pre">TokenName</span></code></p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">DPAPIEncrypt</span></code></p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">SyncMetaRepo</span></code>, <code class="docutils literal notranslate"><span class="pre">Parameter</span></code>, <code class="docutils literal notranslate"><span class="pre">ProcResult</span></code></p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">ExecutionContext</span></code>, <code class="docutils literal notranslate"><span class="pre">CURRENT_EXECUTION_CONTEXT</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">wspy/utils/</span></code> – logging, profile management, encryption, subprocess helpers, context detection.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">wspy/database/</span></code> – Meta Repository access, auth helpers, common platform utilities.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tests/</span></code> – pytest suite mirroring module layout.</p></li>
 </ul>
 </section>
 <section id="development">
 <h2>Development<a class="headerlink" href="#development" title="Link to this heading"></a></h2>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>sync
+<p>Highly recommended to use <a class="reference external" href="https://docs.astral.sh/uv/guides/install-python/">uv</a> as your python package manager</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># assuming uv is installed</span>
+uv<span class="w"> </span>sync
 uv<span class="w"> </span>run<span class="w"> </span>ruff<span class="w"> </span>check<span class="w"> </span>.
-uv<span class="w"> </span>run<span class="w"> </span>ruff<span class="w"> </span>format<span class="w"> </span>.
+uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w"> </span>.
 </pre></div>
 </div>
-<p>Run <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">pytest</span></code> once tests are added to validate changes before submitting patches.</p>
+</section>
+<section id="deployment-release">
+<h2>Deployment / Release<a class="headerlink" href="#deployment-release" title="Link to this heading"></a></h2>
+<p>Deployment details are not documented in this repository.</p>
+</section>
+<section id="roadmap">
+<h2>Roadmap<a class="headerlink" href="#roadmap" title="Link to this heading"></a></h2>
+<p>Planned work not published yet.</p>
+</section>
+<section id="contributing">
+<h2>Contributing<a class="headerlink" href="#contributing" title="Link to this heading"></a></h2>
+<p>We welcome any and all contributions—bug fixes, docs, tests, examples, and ideas. A typical workflow looks like this:</p>
+<ol class="arabic">
+<li><p><strong>Branch off <code class="docutils literal notranslate"><span class="pre">main</span></code></strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>checkout<span class="w"> </span>main
+git<span class="w"> </span>pull<span class="w"> </span>origin<span class="w"> </span>main
+git<span class="w"> </span>checkout<span class="w"> </span>-b<span class="w"> </span>feature/my-improvement
+</pre></div>
+</div>
+</li>
+<li><p><strong>Follow style + docs guidelines</strong></p>
+<ul>
+<li><p>Write Google Python Style code (PEP 8, 4 spaces, 120-char lines).</p></li>
+<li><p>Add Sphinx-style docstrings when touching functions/classes:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">encrypt_secret</span><span class="p">(</span><span class="n">secret</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Encrypt a secret string.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    secret : str</span>
+<span class="sd">        Sensitive data to encrypt.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+</pre></div>
+</div>
+</li>
+</ul>
+</li>
+<li><p><strong>Update documentation alongside code</strong></p>
+<ul class="simple">
+<li><p>Keep module docstrings current.</p></li>
+<li><p>Reflect user-facing changes in <code class="docutils literal notranslate"><span class="pre">README.md</span></code> or sibling docs.</p></li>
+</ul>
+</li>
+<li><p><strong>Add tests mirroring <code class="docutils literal notranslate"><span class="pre">wspy/</span></code> structure</strong></p>
+<ul class="simple">
+<li><p>Place tests under <code class="docutils literal notranslate"><span class="pre">tests/</span></code> using the same path (<code class="docutils literal notranslate"><span class="pre">tests/utils/test_encrypt.py</span></code> for <code class="docutils literal notranslate"><span class="pre">wspy/utils/encrypt.py</span></code>).</p></li>
+<li><p>Prefer pytest fixtures/mocks over external services.</p></li>
+</ul>
+</li>
+<li><p><strong>Run the test suite</strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w"> </span>.
+</pre></div>
+</div>
+<p>Ensure it passes before committing.</p>
+</li>
+<li><p><strong>Commit and push</strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>add<span class="w"> </span>.
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;Add DPAPI doctest&quot;</span>
+git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>feature/my-improvement
+</pre></div>
+</div>
+</li>
+<li><p><strong>Open a Bitbucket PR</strong></p>
+<ul class="simple">
+<li><p>Target <code class="docutils literal notranslate"><span class="pre">main</span></code> and request review to start the code-review process.</p></li>
+</ul>
+</li>
+</ol>
+</section>
+<section id="faq-troubleshooting-optional">
+<h2>FAQ / Troubleshooting (optional)<a class="headerlink" href="#faq-troubleshooting-optional" title="Link to this heading"></a></h2>
+</section>
+<section id="license">
+<h2>License<a class="headerlink" href="#license" title="Link to this heading"></a></h2>
+<p>Nothing Official, but this is proprietary code.</p>
+</section>
+<section id="acknowledgements-credits">
+<h2>Acknowledgements / Credits<a class="headerlink" href="#acknowledgements-credits" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Built on Loguru, psycopg, msal, azure-identity, and WhereScape RED conventions.</p></li>
+<li><p>Special thanks to WhereScape for providing a great data warehouse automation solution.</p></li>
+</ul>
 </section>
 </section>
 <div class="toctree-wrapper compound">
