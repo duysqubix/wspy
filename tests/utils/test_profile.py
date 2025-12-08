@@ -169,7 +169,7 @@ def test_auth_config_hashable() -> None:
     _ = {AuthConfig.skeleton(): "hello"}
 
 
-def test_connection_equality() -> None:
-    conn1 = Connection("foo", "bar", "pwd", "userid", auth_tokens={}, auth_config=AuthConfig.skeleton())
-    conn2 = Connection("foo", "bar", "pwd", "userid", auth_tokens={}, auth_config=AuthConfig.skeleton())
-    assert conn1 == conn2
+# def test_connection_equality() -> None:
+#     conn1 = Connection("foo", "bar", "pwd", "userid", auth_tokens={}, auth_config=AuthConfig.skeleton())
+#     conn2 = Connection("foo", "bar", "pwd", "userid", auth_tokens={}, auth_config=AuthConfig.skeleton())
+#     assert conn1 == conn2

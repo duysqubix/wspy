@@ -26,10 +26,11 @@ dev-shell:
   docker build -t wspy-dev -f Dockerfile.dev.shell . && \
   docker run --rm -it wspy-dev
 
-
-
 pytest-test:
   uv run coverage run -m pytest -vv . && \
     uv run coverage html
 
 test-all: sphinx-doc-test pytest-test 
+
+build: test-all
+  uv build

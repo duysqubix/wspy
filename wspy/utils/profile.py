@@ -35,7 +35,7 @@ Typical usage keeps mutations scoped to the context manager:
 
 import copy
 from typing import Any, Generator, Self
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from enum import StrEnum
 
 import json
@@ -285,25 +285,52 @@ class Connection:
         'analytics'
     """
 
-    connection_name: str
-    connection_string: str
-    password: str
-    user_id: str
+    connection_name: str = field(default_factory=str)
+    connection_string: str = field(default_factory=str)
+    password: str = field(default_factory=str)
+    user_id: str = field(default_factory=str)
     auth_tokens: AuthTokens = field(default_factory=AuthTokens.skeleton())
     auth_config: AuthConfig = field(default_factory=AuthConfig.skeleton)
 
     def __post_init__(self):
-        for name, field_type in self.__annotations__.items():
+        for name in self.__annotations__.keys():
             match name:
-                case ""
+                case "connection_name" | "connection_string" | "password" | "user_id":
+                    if not isinstance(getattr(self, name), str):
+                        current_type = type(getattr(self, name))
+                        _internal_log("EXCEPTION", f"The field `{name}` is not of type str ({current_type})")
+                        raise TypeError
+                case "auth_tokens":
+                    if not isinstance(getattr(self, name), AuthTokens):
+                        current_type = type(getattr(self, name))
+                        _internal_log("EXCEPTION", f"The field `{name}` is not of type str ({current_type})")
+                        raise TypeError
                 case _:
-                    ...
+                    _internal_log("WARNING", "Unknown memeber")
 
     @classmethod
     def from_json(cls, d: dict) -> Self:
         """Create a :class:`Connection` from a JSON fragment."""
-        auth_config = AuthConfig.from_json(d["authConfig"])
-        auth_tokens = AuthTokens.from_json(d["authTokens"])
+        auth_config = AuthConfig.from_json(d.get("authConfig", AuthConfig.skeleton().to_dict()))
+        auth_tokens = AuthTokens.from_json(d.get("authTokens", AuthTokens.skeleton().to_dict()))
+
+        required_fields = {
+            "connectionName",
+            "connectionString",
+            "password",
+            "userId",
+        }
+
+        provided_fields = tuple(d.keys())
+
+        valid = True
+        for r in required_fields:
+            if r not in provided_fields:
+                _internal_log("ERROR", f"Missing field `{r}`")
+                valid = False
+
+        if not valid:
+            raise ValueError("Connection object missing required fields")
 
         return cls(
             connection_name=d["connectionName"],
