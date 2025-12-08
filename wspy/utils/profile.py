@@ -125,7 +125,8 @@ class AuthToken:
         return self.to_dict() != other.to_dict()
 
     def __hash__(self) -> int:
-        return hash(self.to_dict())
+        val = str(self.to_dict())
+        return hash(val)
 
 
 class AuthTokens:
@@ -159,7 +160,7 @@ class AuthTokens:
                 raise ValueError(f"Invalid token name: {token_name}")
 
             if not isinstance(auth_token_obj, AuthToken):
-                raise ValueError(f"Invalid auth token object: {auth_token_obj}")
+                raise TypeError(f"Invalid auth token object: {auth_token_obj}")
 
             token_name = TokenName(token_name)
             self._token_map[token_name] = auth_token_obj
@@ -255,7 +256,7 @@ class AuthConfig:
         return self.to_dict() != other.to_dict()
 
     def __hash__(self) -> int:
-        return hash(self.to_dict())
+        return hash(str(self.to_dict()))
 
 
 @dataclass
@@ -288,8 +289,15 @@ class Connection:
     connection_string: str
     password: str
     user_id: str
-    auth_tokens: dict[TokenName, AuthToken] = field(default_factory=dict)
+    auth_tokens: AuthTokens = field(default_factory=AuthTokens.skeleton())
     auth_config: AuthConfig = field(default_factory=AuthConfig.skeleton)
+
+    def __post_init__(self):
+        for name, field_type in self.__annotations__.items():
+            match name:
+                case ""
+                case _:
+                    ...
 
     @classmethod
     def from_json(cls, d: dict) -> Self:
@@ -308,6 +316,7 @@ class Connection:
 
     def to_dict(self) -> dict:
         """Serialize the connection in the exact layout expected by RED."""
+
         return {
             "authConfig": self.auth_config.to_dict(),
             "authTokens": self.auth_tokens.to_dict(),
