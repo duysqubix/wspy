@@ -94,8 +94,8 @@ class AuthToken:
         'secret'
     """
 
-    value: str = ""
-    displayName: str = ""
+    value: str = field(default_factory=str)
+    displayName: str = field(default_factory=str)
 
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-serializable representation.
@@ -226,8 +226,8 @@ class AuthConfig:
         15
     """
 
-    auth_script_command: str = ""
-    auth_expires_after_mins: int = 0
+    auth_script_command: str = field(default_factory=str)
+    auth_expires_after_mins: int = field(default_factory=int)
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize the configuration using profile field names."""
@@ -289,7 +289,7 @@ class Connection:
     connection_string: str = field(default_factory=str)
     password: str = field(default_factory=str)
     user_id: str = field(default_factory=str)
-    auth_tokens: AuthTokens = field(default_factory=AuthTokens.skeleton())
+    auth_tokens: AuthTokens = field(default_factory=AuthTokens.skeleton)
     auth_config: AuthConfig = field(default_factory=AuthConfig.skeleton)
 
     def __post_init__(self):
@@ -303,7 +303,12 @@ class Connection:
                 case "auth_tokens":
                     if not isinstance(getattr(self, name), AuthTokens):
                         current_type = type(getattr(self, name))
-                        _internal_log("EXCEPTION", f"The field `{name}` is not of type str ({current_type})")
+                        _internal_log("EXCEPTION", f"The field `{name}` is not of type AuthTokens ({current_type})")
+                        raise TypeError
+                case "auth_config":
+                    if not isinstance(getattr(self, name), AuthConfig):
+                        current_type = type(getattr(self, name))
+                        _internal_log("EXCEPTION", f"The field `{name}` is not of type AuthTokens ({current_type})")
                         raise TypeError
                 case _:
                     _internal_log("WARNING", "Unknown memeber")
@@ -360,7 +365,7 @@ class Connection:
         return self.to_dict() != other.to_dict()
 
     def __hash__(self) -> int:
-        return hash(self.to_dict())
+        return hash(str(self.to_dict()))
 
 
 ConnectionKey = str
@@ -444,15 +449,15 @@ class Config:
     auth_config: AuthConfig = field(default_factory=AuthConfig.skeleton)
     auth_tokens: AuthTokens = field(default_factory=AuthTokens.skeleton)
     connections: ConnectionList = field(default_factory=ConnectionList)
-    red_connection_method: str = ""
-    red_connection_string: str = ""
-    red_database: str = ""
-    red_dsn: str = ""
-    red_dsn_architecture: str = ""
-    red_server: str = ""
-    red_server_port: str = ""
-    red_user_id: str = ""
-    red_user_pwd: str = ""
+    red_connection_method: str = field(default_factory=str)
+    red_connection_string: str = field(default_factory=str)
+    red_database: str = field(default_factory=str)
+    red_dsn: str = field(default_factory=str)
+    red_dsn_architecture: str = field(default_factory=str)
+    red_server: str = field(default_factory=str)
+    red_server_port: str = field(default_factory=str)
+    red_user_id: str = field(default_factory=str)
+    red_user_pwd: str = field(default_factory=str)
 
     @classmethod
     def from_json(cls, d: dict) -> Self:
@@ -615,55 +620,3 @@ class ProfileManager:
                     sort_keys=self._sort_keys,
                 )
             raise e
-
-
-if __name__ == "__main__":
-    """Example usage of the ProfileManager class.
-    
-    This section demonstrates how to use the ProfileManager to update
-    authentication configurations and tokens in a profile file.
-    """
-    from pathlib import Path
-    import tempfile
-
-    tmp_dir = tempfile.gettempdir()
-
-    PROFILE_PATH = Path(tmp_dir) / "LOCAL_PSQL_REPO.profile"
-
-    if PROFILE_PATH.exists():
-        PROFILE_PATH.unlink()
-    PROFILE_PATH.write_text("{}")
-    print(f"Creating empty profile at {PROFILE_PATH}")
-    ProfileManager.empty(PROFILE_PATH, format_json=True)
-
-    with ProfileManager(PROFILE_PATH, dry_run=False, format_json=True, sort_keys=True) as pm:
-        auth_config = pm.root.auth_config
-
-        pm.root.auth_tokens.update_token(TokenName.TOKEN_1, "1234567", "my_new_token")
-
-        # create a new connection
-
-        pm.root.connections.append(
-            Connection(
-                connection_name="my_new_connection",
-                connection_string="my_new_connection_string",
-                database_type="my_new_database_type",
-                dsn="my_new_dsn",
-                password="my_new_password",
-                user_id="my_new_user_id",
-                auth_config=AuthConfig(
-                    auth_script_command="echo 'hello'",
-                    auth_expires_after_mins=60,
-                ),
-                auth_tokens=AuthTokens(
-                    token_1=AuthToken(value="1234567", displayName="my_new_token"),
-                ),
-            )
-        )
-
-        # update root authConfig
-        pm.root.auth_config.auth_script_command = 'python "/path/to/auth_script.py"'
-        pm.root.auth_config.auth_expires_after_mins = 60
-
-    valid_json = json.loads(PROFILE_PATH.read_text())
-    print(f"Valid JSON: {valid_json == pm.root.to_dict()}")

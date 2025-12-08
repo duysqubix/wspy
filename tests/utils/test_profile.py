@@ -169,7 +169,30 @@ def test_auth_config_hashable() -> None:
     _ = {AuthConfig.skeleton(): "hello"}
 
 
-# def test_connection_equality() -> None:
-#     conn1 = Connection("foo", "bar", "pwd", "userid", auth_tokens={}, auth_config=AuthConfig.skeleton())
-#     conn2 = Connection("foo", "bar", "pwd", "userid", auth_tokens={}, auth_config=AuthConfig.skeleton())
-#     assert conn1 == conn2
+def test_connection_equality() -> None:
+    conn1 = Connection("foo", "bar", "pwd", "userid", auth_tokens=AuthTokens(), auth_config=AuthConfig.skeleton())
+    conn2 = Connection("foo", "bar", "pwd", "userid", auth_tokens=AuthTokens(), auth_config=AuthConfig.skeleton())
+    assert conn1 == conn2
+
+
+def test_connection_inequality() -> None:
+    conn1 = Connection("foo", "bar", "pd", "userid", auth_tokens=AuthTokens(), auth_config=AuthConfig.skeleton())
+    conn2 = Connection("foo", "bar", "pwd", "userid", auth_tokens=AuthTokens(), auth_config=AuthConfig.skeleton())
+    assert conn1 != conn2
+
+
+def test_connection_hashable() -> None:
+    _ = {Connection(connection_name="he"): 1}
+
+
+def test_connection_correct_data_types() -> None:
+    args = {
+        "connection_name": "",
+        "connection_string": "",
+        "password": "",
+        "user_id": "",
+        "auth_tokens": AuthTokens(),
+        "auth_config": AuthConfig.skeleton(),
+    }
+    conn = Connection(**args)
+    assert isinstance(conn, Connection)

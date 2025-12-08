@@ -346,6 +346,7 @@ class RedLogger:
         self.debug = self._logger.debug
         self.info = self._logger.info
         self.warning = self._logger.warning
+        self.warn = self.warning
         self.error = self._logger.error
         self.critical = self._logger.critical
         self.exception = self._logger.exception
@@ -586,7 +587,13 @@ def _internal_log(level: str, message: str, *args, **kwargs) -> None:
     *args, **kwargs
         Passed straight to :func:`loguru.logger.log`.
     """
-    get_logger()._logger.log(level, message, *args, **kwargs)
+    logger = get_logger()._logger
+    level = level.upper()
+
+    if level == "exception":
+        logger.exception(message, *args, **kwargs)
+    else:
+        logger.log(level, message, *args, **kwargs)
 
 
 if __name__ == "__main__":
