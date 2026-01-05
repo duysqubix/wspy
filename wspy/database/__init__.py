@@ -16,7 +16,7 @@ Simple import convenience:
     'SyncMetaRepo'
 """
 
-from .sync import SyncMetaRepo
 from .parameters import Parameter
+from .sync import SyncMetaRepo
 
 __all__ = ["SyncMetaRepo", "Parameter", "ProcResult"]

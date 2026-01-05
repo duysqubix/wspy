@@ -6,7 +6,7 @@ Code lives under `wspy/`, grouped by concern: utilities in `wspy/utils/` (loggin
 
 ## Build, Test, and Development Commands
 
-Install dependencies with `uv sync`; fall back to `pip install -e .` if `uv` is unavailable. Use `uv run python -m wspy.utils.logger` (or any module path) for quick smoke checks. Run `uv run ruff check .` to lint, `uv run ruff format .` to auto-format, and `uv run pytest` from the repo root to execute the growing test suite.
+Install dependencies with `uv sync`; fall back to `pip install -e .` if `uv` is unavailable. Use `uv run python -m wspy.utils.logger` (or any module path) for quick smoke checks. Run `uv run ruff check .` to lint, `uv run ruff format .` to auto-format, and `uv run pytest` from the repo root to execute the growing test suite. To run any python code ad-hocly, instead of using `python [ARGS]` use `uv run python [ARGS]` instead.
 
 ## Coding Style & Naming Conventions
 

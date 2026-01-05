@@ -23,19 +23,19 @@ Round-tripping cache payloads:
 """
 
 ############################################################################################################
-import msal
-import lzma
 import base64
-import tempfile
-from pathlib import Path
 import datetime
 import json
+import lzma
+import tempfile
+from pathlib import Path
 
-from wspy.utils.log import _internal_log
-from wspy.utils.encrypt import BaseEncryptUtility
-
-from azure.identity import InteractiveBrowserCredential
+import msal
 from azure.core import credentials
+from azure.identity import InteractiveBrowserCredential
+
+from wspy.utils.encrypt import BaseEncryptUtility
+from wspy.utils.log import _internal_log
 
 __all__ = [
     "PersistedTokenCache",

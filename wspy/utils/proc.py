@@ -54,12 +54,14 @@ Asynchronous execution:
 """
 
 from __future__ import annotations
+
 import asyncio
-import subprocess
 import shlex
-from pathlib import Path
-from typing import Optional, Union, List
+import subprocess
 from dataclasses import dataclass
+from pathlib import Path
+from typing import List, Optional, Union
+
 from wspy.utils.log import _internal_log
 
 __all__ = [

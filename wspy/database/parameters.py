@@ -12,11 +12,9 @@ Working with :class:`ProcResult`:
     True
 """
 
-from __future__ import annotations
-
 from dataclasses import dataclass
 from enum import IntEnum
-from typing import Optional
+from typing import Any, Optional
 
 import psycopg
 
@@ -162,6 +160,10 @@ class Parameters:
             self._cache[var_name] = result
 
         return result
+
+    def setv(self, name: str, value: Any) -> ProcResult:
+        name, value = str(name), str(value)
+        return self.set(Parameter(name=name, p_value=value))
 
     def set(self, parameter: Parameter) -> ProcResult:
         """Persist a parameter value in the database.

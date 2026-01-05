@@ -51,18 +51,19 @@ Forwarding :mod:`logging` records:
     ...     logging.warning("Heads up!")
 """
 
-import logging
-import warnings
+import contextlib
+import io
 import json
+import logging
+import os
 import sys
 import tempfile
-import os
-import io
-import contextlib
-import stackprinter
-from pathlib import Path
-from loguru import logger as _loguru_logger
+import warnings
 from enum import StrEnum
+from pathlib import Path
+
+import stackprinter
+from loguru import logger as _loguru_logger
 
 try:
     from wspy.utils.context import in_repl_like
@@ -441,6 +442,11 @@ class RedLogger:
 
     def redirect_stdout_stderr(self):
         """Hijack stdout/stderr so prints and warnings become JSON logs."""
+
+        if self._is_redirected is True:
+            # can't nest these calls
+            raise RuntimeError("std outputs are already redirected...")
+
         if not in_repl_like():
             logging.basicConfig(handlers=[_InterceptHandler()], level=0, force=True)
             logging.captureWarnings(True)

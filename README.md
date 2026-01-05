@@ -1,6 +1,7 @@
 # Python SDK for WhereScape RED
 
-Pythonic SDK for WhereScape RED that streamlines profile management, logging, encryption, subprocess orchestration, and Meta Repository access inside RED development environments.
+Pythonic SDK for WhereScape RED that streamlines profile management, logging, encryption, subprocess orchestration, and
+Meta Repository access inside RED development environments.
 
 ## Table of Contents
 
@@ -26,6 +27,9 @@ Pythonic SDK for WhereScape RED that streamlines profile management, logging, en
 - **Subprocess helpers** Synchronous and async runners with consistent results and error handling.
 - **Meta Repository access** Cached parameter reads/writes with normalized result codes.
 - **Azure Entra OAuth** Compressed MSAL cache with optional encryption.
+- **Entry-point decorator** Mark script entry functions with `@wspy.main` for clearer tooling hints and
+  capture the first run's return value on `__wspy_result__` for tests while auto-running sync **and**
+  async entry points.
 
 ## Getting Started / Quick Start
 
@@ -176,6 +180,32 @@ Enumerating available contexts
 >>> from wspy.utils.context import ExecutionContext
 >>> [ctx.name for ctx in ExecutionContext]
 ['RED_INTERACTIVE', 'RED_SCHEDULER', 'LOCAL']
+```
+
+### Entry-Point Decorator
+
+Tag your script's main function; the decorator auto-detects the execution context and routes stdout/stderr through
+the wspy logger so RED receives JSON-formatted output.
+
+- **Auto-awaits async functions** when no event loop is running; inside an active loop it returns the coroutine so
+  you can `await` it yourself and avoid `coroutine was never awaited` warnings.
+- **Captures stdout/stderr** during autorun via `get_logger().redirect_stdout_stderr()`; disable by calling
+  `wspy.main(fn, redirect_output=False)` if you manage streams elsewhere. Because autorun already redirects, do not
+  wrap the main function in an additional `logger.redirected()` context.
+
+```python
+import wspy
+from wspy import get_logger
+
+logger = get_logger()
+logger.level("INFO")
+
+@wspy.main
+async def my_main():
+    print("running")
+    return "done"
+# No explicit if __name__ == "__main__" needed; running `python main.py` will
+# auto-execute the decorated function and stash my_main.__wspy_result__.
 ```
 
 ### Azure Entra OAuth Cache

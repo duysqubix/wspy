@@ -34,11 +34,10 @@ Typical usage keeps mutations scoped to the context manager:
 """
 
 import copy
-from typing import Any, Generator, Self
-from dataclasses import dataclass, field, fields
-from enum import StrEnum
-
 import json
+from dataclasses import dataclass, field
+from enum import StrEnum
+from typing import Any, Generator, Self
 
 from wspy.utils.log import _internal_log
 
@@ -570,6 +569,9 @@ class ProfileManager:
 
     def __exit__(self, exc_type, exc_value, traceback):
         self.flush()
+
+    def __str__(self):
+        return json.dumps(self.root.to_dict(), indent=4)
 
     @classmethod
     def empty(self, profile_path: str, format_json=False):

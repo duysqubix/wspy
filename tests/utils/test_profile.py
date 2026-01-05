@@ -7,13 +7,13 @@ import json
 import pytest
 
 from wspy.utils.profile import (
+    MAX_AUTH_TOKEN_COUNT,
     AuthConfig,
     AuthToken,
     AuthTokens,
     Config,
     Connection,
     ConnectionList,
-    MAX_AUTH_TOKEN_COUNT,
     ProfileManager,
     TokenName,
 )

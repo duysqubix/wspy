@@ -49,20 +49,19 @@ Using the Fernet-based helper with a password-derived key:
 """
 
 import base64
+import hashlib
 import os
 import subprocess
-import hashlib
-
 from abc import ABC, abstractmethod
 from enum import StrEnum
 from pathlib import Path
 from typing import Literal
+
 from cryptography.fernet import Fernet
 from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 
 from wspy.database.common import is_linux, is_windows
 from wspy.utils.log import _internal_log
-
 
 __all__ = [
     "BaseEncryptUtility",

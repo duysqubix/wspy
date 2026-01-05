@@ -21,14 +21,18 @@ Enumerating the available execution contexts:
 """
 
 import os
-from enum import IntEnum
 import sys
+from enum import IntEnum
+from typing import TypeVar
 
 __all__ = [
     "ExecutionContext",
     "CURRENT_EXECUTION_CONTEXT",
     "in_repl_like",
 ]
+
+
+T = TypeVar("T")
 
 
 class ExecutionContext(IntEnum):

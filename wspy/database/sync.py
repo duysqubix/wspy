@@ -38,21 +38,19 @@ Working with :class:`Parameter` objects independent of a database connection:
     'staging'
 """
 
-import psycopg
 import os
-
-from typing import Optional, Any
 from functools import cached_property
+from typing import Any, Optional
+
+import psycopg
 
 from wspy.database.common import (
-    is_windows,
-    get_windows_odbc_connstr,
-    get_linux_odbc_connstr,
     get_env_connstr,
+    get_linux_odbc_connstr,
+    get_windows_odbc_connstr,
+    is_windows,
 )
-
 from wspy.database.parameters import Parameters
-
 from wspy.utils.log import _internal_log
 
 __all__ = [
@@ -170,7 +168,7 @@ class SyncMetaRepo(SyncBaseDB):
             if missing_args:
                 _internal_log(
                     "INFO",
-                    "Required connection arguments not found in ODBC registry, falling back to environment variables",
+                    f"Required connection arguments `{missing_args}` not found in ODBC registry, falling back to environment variables",
                 )
                 if "host" in missing_args:
                     conn_args["host"] = os.environ.get("PGHOST")
@@ -190,7 +188,7 @@ class SyncMetaRepo(SyncBaseDB):
         # https://www.postgresql.org/docs/current/libpq-envars.html
         if not conn_args:
             conn_args = get_env_connstr(**extra_conn_args)
-
+        _internal_log("TRACE", f"Connection Args: {conn_args}")
         return super().__init__(**conn_args)
 
     @cached_property
@@ -205,6 +203,6 @@ class SyncMetaRepo(SyncBaseDB):
         return Parameters(db_conn=self.conn)
 
     @property
-    def param(self) -> Parameters:
+    def params(self) -> Parameters:
         """alias for SyncBaseDB.parameters"""
         return self.parameters
