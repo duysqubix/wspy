@@ -1,4 +1,4 @@
-# Python SDK for WhereScape RED
+# Unofficial Python SDK for WhereScape RED
 
 Pythonic SDK for WhereScape RED that streamlines profile management, logging, encryption, subprocess orchestration, and
 Meta Repository access inside RED development environments.
