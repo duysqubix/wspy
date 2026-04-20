@@ -4,8 +4,7 @@
 
 Pythonic SDK for [WhereScape RED](https://www.wherescape.com/solutions/automation-software/wherescape-red/) that streamlines profile management, logging, encryption, subprocess orchestration, and Meta Repository access inside RED development environments.
 
-![PyPI - Version](https://img.shields.io/pypi/v/wspy)
-![PyPI - Python Version](https://img.shields.io/pypi/pyversions/wspy)
+![Python Version](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 ![GitHub Issues](https://img.shields.io/github/issues/duysqubix/wspy)
 
@@ -40,12 +39,6 @@ Pythonic SDK for [WhereScape RED](https://www.wherescape.com/solutions/automatio
 - A working **WhereScape RED** installation and Meta Repository DSN (for database features)
 
 ### Installation
-
-```bash
-pip install wspy
-```
-
-Or install the latest development version directly from GitHub:
 
 ```bash
 pip install git+https://github.com/duysqubix/wspy.git
@@ -174,14 +167,14 @@ Requires [`just`](https://github.com/casey/just) and [`uv`](https://docs.astral.
 
 ## Deployment / Release
 
-Releases are published to [PyPI](https://pypi.org/project/wspy/) automatically via GitHub Actions when a version tag is pushed:
+Tag a version to trigger the GitHub Actions build:
 
 ```bash
 git tag v0.2.3
 git push origin v0.2.3
 ```
 
-The workflow (`.github/workflows/publish.yml`) builds and publishes using OIDC trusted publishing — no API token required.
+PyPI publishing is not yet configured — install via the git URL above in the meantime.
 
 ## Contributing
 
