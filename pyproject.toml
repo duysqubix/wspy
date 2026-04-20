@@ -1,9 +1,39 @@
 [project]
 name = "wspy"
 version = "0.2.3"
-description = "A WhereScape RED Python SDK"
+description = "Unofficial community Python SDK for WhereScape RED — logging, profile management, encryption, subprocess orchestration, and Meta Repository access."
 readme = "README.md"
+license = "MIT"
 requires-python = "<3.14,>=3.10"
+authors = [
+    { name = "duysqubix", email = "duysqubix@users.noreply.github.com" },
+]
+keywords = [
+    "wherescape",
+    "wherescape-red",
+    "data-warehouse",
+    "etl",
+    "sdk",
+    "automation",
+    "meta-repository",
+    "odbc",
+    "msal",
+    "azure",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Database",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: System :: Systems Administration",
+]
 dependencies = [
     "asyncpg>=0.31.0,<0.31.1",
     "azure-identity>=1.25.1,<1.26.0",
@@ -15,6 +45,13 @@ dependencies = [
     "requests>=2.32.5,<2.33.0",
     "stackprinter>=0.2.12,<0.2.13",
 ]
+
+[project.urls]
+Homepage = "https://github.com/duysqubix/wspy"
+Repository = "https://github.com/duysqubix/wspy"
+"Bug Tracker" = "https://github.com/duysqubix/wspy/issues"
+Documentation = "https://github.com/duysqubix/wspy#readme"
+Changelog = "https://github.com/duysqubix/wspy/releases"
 
 
 
